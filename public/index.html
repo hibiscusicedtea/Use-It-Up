@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f4ee">
+  <meta name="description" content="A simple pantry tracker to help you remember what food you have and use it in time.">
+  <title>Use It Up | Pantry tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="index.html" aria-label="Use It Up home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" role="presentation"><path d="M10 24.5c0-6.4 4.2-11.7 10-13.7 5.8 2 10 7.3 10 13.7 0 4.1-2.8 7-6.7 7-1.4 0-2.5-.5-3.3-1.3-.8.8-1.9 1.3-3.3 1.3-3.9 0-6.7-2.9-6.7-7Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 11c.2-3.4 2.1-5.6 5.8-6.5M20 14v15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-name">Use it up<span class="brand-period">.</span></span>
+      </a>
+
+      <div class="sidebar-label">YOUR KITCHEN</div>
+      <nav class="primary-nav" aria-label="Pantry views">
+        <button class="nav-link is-active" type="button" data-view="pantry" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">01</span><span>My pantry</span><span class="nav-count" id="pantryNavCount">0</span>
+        </button>
+        <button class="nav-link" type="button" data-view="soon">
+          <span class="nav-icon nav-icon--warm" aria-hidden="true">02</span><span>Use soon</span><span class="nav-count nav-count--warm" id="soonNavCount">0</span>
+        </button>
+        <button class="nav-link" type="button" data-view="history">
+          <span class="nav-icon nav-icon--history" aria-hidden="true">03</span><span>Food history</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-tip">
+        <span class="tip-kicker">A SMALL HABIT</span>
+        <p>Check what you already have before your next grocery run.</p>
+      </div>
+
+      <div class="sidebar-bottom">
+        <a class="resource-link" href="data-model.html">
+          <span class="resource-icon" aria-hidden="true">i</span>
+          Project model &amp; validation
+        </a>
+        <a class="resource-link" href="research.html">
+          <span class="resource-icon" aria-hidden="true">R</span>
+          Research &amp; precedents
+        </a>
+        <button class="reset-link" id="resetDemoData" type="button">Reset sample pantry</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>My kitchen</span><span class="breadcrumb-separator">/</span><strong id="breadcrumbView">Pantry</strong></div>
+        <div class="topbar-actions">
+          <span class="local-save"><span class="save-dot" aria-hidden="true"></span><span id="saveStatus">Connecting to pantry database</span></span>
+          <button class="button button--primary button--small" id="openAddFromTop" type="button"><span class="plus-sign" aria-hidden="true">+</span> Add food</button>
+        </div>
+      </header>
+
+      <section class="welcome-card" aria-labelledby="welcomeHeading">
+        <div class="welcome-copy">
+          <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span>A more mindful kitchen</p>
+          <h1 id="welcomeHeading">Know what you have.<br><span>Use it before it goes.</span></h1>
+          <p class="welcome-description">Keep the food you already bought in sight, so it is easier to use what you have and avoid buying it twice.</p>
+          <p class="audience-note">Made for student budgets, small kitchens, and shared shelves.</p>
+        </div>
+        <div class="welcome-art" aria-hidden="true">
+          <div class="art-sun"></div>
+          <div class="art-caption">THIS WEEK<br><strong>USE FIRST</strong></div>
+          <div class="art-leaf art-leaf--one"></div>
+          <div class="art-leaf art-leaf--two"></div>
+          <div class="art-jar art-jar--back"><span></span></div>
+          <div class="art-jar art-jar--front"><span></span></div>
+          <div class="art-orange"></div>
+        </div>
+      </section>
+
+      <section class="stats-grid" aria-label="Pantry summary">
+        <article class="stat-card">
+          <div class="stat-topline"><span class="stat-label">IN YOUR PANTRY</span><span class="stat-symbol stat-symbol--green" aria-hidden="true">P</span></div>
+          <div class="stat-value-row"><strong id="activeCount">0</strong><span>items tracked</span></div>
+          <p class="stat-footnote">Across your pantry, fridge, and freezer</p>
+        </article>
+        <article class="stat-card stat-card--attention">
+          <div class="stat-topline"><span class="stat-label">READY TO USE</span><span class="stat-symbol stat-symbol--orange" aria-hidden="true">!</span></div>
+          <div class="stat-value-row"><strong id="soonCount">0</strong><span>items to check</span></div>
+          <p class="stat-footnote">Best-before date is today or coming up</p>
+        </article>
+        <article class="stat-card">
+          <div class="stat-topline"><span class="stat-label">USED THIS WEEK</span><span class="stat-symbol stat-symbol--lavender" aria-hidden="true">✓</span></div>
+          <div class="stat-value-row"><strong id="usedWeekCount">0</strong><span>items finished</span></div>
+          <p class="stat-footnote">Small wins add up over time</p>
+        </article>
+      </section>
+
+      <section class="priority-section" id="prioritySection" aria-labelledby="priorityTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow eyebrow--dark">A gentle reminder</p>
+            <h2 id="priorityTitle">Use the good stuff first</h2>
+          </div>
+          <button class="text-link" type="button" data-view="soon">See use-soon list</button>
+        </div>
+        <div class="priority-grid" id="priorityList"></div>
+      </section>
+
+      <section class="inventory-section" aria-labelledby="viewTitle">
+        <div class="inventory-heading">
+          <div>
+            <p class="eyebrow eyebrow--dark" id="viewEyebrow">YOUR FOOD, AT A GLANCE</p>
+            <h2 id="viewTitle">My pantry</h2>
+            <p class="section-description" id="viewDescription">A clear list of what is at home right now.</p>
+          </div>
+          <button class="button button--outline" id="openAddFromList" type="button"><span class="plus-sign" aria-hidden="true">+</span> Add an item</button>
+        </div>
+
+        <div class="filter-bar" role="search">
+          <label class="search-box">
+            <span class="search-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20"><circle cx="8.6" cy="8.6" r="5.4"></circle><path d="m12.6 12.6 4 4"></path></svg>
+            </span>
+            <span class="sr-only">Search food</span>
+            <input id="searchInput" type="search" placeholder="Search your food" autocomplete="off">
+          </label>
+          <label class="filter-select">
+            <span class="sr-only">Filter by category</span>
+            <select id="categoryFilter">
+              <option value="">All categories</option>
+              <option value="produce">Produce</option>
+              <option value="dairy">Dairy &amp; eggs</option>
+              <option value="meat-seafood">Meat &amp; seafood</option>
+              <option value="pantry">Pantry staples</option>
+              <option value="bakery">Bakery</option>
+              <option value="frozen">Frozen</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label class="filter-select">
+            <span class="sr-only">Filter by storage location</span>
+            <select id="locationFilter">
+              <option value="">All locations</option>
+              <option value="pantry">Pantry</option>
+              <option value="fridge">Fridge</option>
+              <option value="freezer">Freezer</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label class="filter-select filter-select--sort">
+            <span class="sr-only">Sort items</span>
+            <select id="sortSelect">
+              <option value="date">Soonest date</option>
+              <option value="name">Name A to Z</option>
+              <option value="newest">Recently added</option>
+            </select>
+          </label>
+          <button class="clear-filters" id="clearFilters" type="button" hidden>Clear filters</button>
+        </div>
+
+        <div class="results-line"><span id="resultsCount">0 items</span><span class="results-note" id="storageNote">Loading pantry storage</span></div>
+        <div class="food-grid" id="foodGrid" aria-live="polite"></div>
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-mark" aria-hidden="true">U</div>
+          <h3 id="emptyTitle">Your pantry is ready for its first item.</h3>
+          <p id="emptyText">Add a few groceries to see what you have and what to use soon.</p>
+          <button class="button button--primary" id="emptyAddButton" type="button">Add your first item</button>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <span>Use what you have. Waste a little less.</span>
+        <a href="data-model.html">How this prototype stores data</a>
+      </footer>
+    </main>
+  </div>
+
+  <dialog class="dialog" id="itemDialog" aria-labelledby="dialogTitle">
+    <form class="dialog-form" id="itemForm" novalidate>
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow eyebrow--dark" id="dialogKicker">PANTRY RECORD</p>
+          <h2 id="dialogTitle">Add pantry item</h2>
+        </div>
+        <button class="icon-button" id="closeItemDialog" type="button" aria-label="Close form">×</button>
+      </div>
+      <p class="dialog-intro" id="dialogDescription">Add the details you know. You can update them any time.</p>
+      <div class="form-error-summary" id="formErrorSummary" role="alert" hidden>Please fix the highlighted fields.</div>
+      <input id="itemId" name="id" type="hidden">
+
+      <div class="form-grid">
+        <div class="form-field form-field--wide">
+          <label for="itemName">Food name <span class="required-mark">*</span></label>
+          <input id="itemName" name="name" type="text" maxlength="80" placeholder="e.g. Baby spinach" autocomplete="off" required aria-describedby="nameError">
+          <span class="field-error" id="nameError"></span>
+        </div>
+        <div class="form-field">
+          <label for="itemCategory">Category <span class="required-mark">*</span></label>
+          <select id="itemCategory" name="category" required aria-describedby="categoryError">
+            <option value="">Choose a category</option>
+            <option value="produce">Produce</option>
+            <option value="dairy">Dairy &amp; eggs</option>
+            <option value="meat-seafood">Meat &amp; seafood</option>
+            <option value="pantry">Pantry staples</option>
+            <option value="bakery">Bakery</option>
+            <option value="frozen">Frozen</option>
+            <option value="other">Other</option>
+          </select>
+          <span class="field-error" id="categoryError"></span>
+        </div>
+        <div class="form-field form-field--quantity">
+          <label for="itemQuantity">Quantity <span class="required-mark">*</span></label>
+          <div class="quantity-fields">
+            <input id="itemQuantity" name="quantity" type="number" inputmode="decimal" min="0.1" max="9999" step="0.1" value="1" required aria-describedby="quantityError">
+            <select id="itemUnit" name="unit" aria-label="Quantity unit" required aria-describedby="unitError">
+              <option value="">Unit</option>
+              <option value="item">item</option>
+              <option value="bag">bag</option>
+              <option value="bunch">bunch</option>
+              <option value="bottle">bottle</option>
+              <option value="box">box</option>
+              <option value="can">can</option>
+              <option value="carton">carton</option>
+              <option value="jar">jar</option>
+              <option value="pack">pack</option>
+              <option value="g">g</option>
+              <option value="kg">kg</option>
+              <option value="ml">ml</option>
+              <option value="l">L</option>
+            </select>
+          </div>
+          <span class="field-error" id="quantityError"></span>
+          <span class="field-error" id="unitError"></span>
+        </div>
+        <div class="form-field">
+          <label for="itemLocation">Storage location <span class="required-mark">*</span></label>
+          <select id="itemLocation" name="location" required aria-describedby="locationError">
+            <option value="">Choose a location</option>
+            <option value="pantry">Pantry</option>
+            <option value="fridge">Fridge</option>
+            <option value="freezer">Freezer</option>
+            <option value="other">Other</option>
+          </select>
+          <span class="field-error" id="locationError"></span>
+        </div>
+        <div class="form-field">
+          <label for="itemBestBefore">Best-before date <span class="optional-mark">Optional</span></label>
+          <input id="itemBestBefore" name="bestBefore" type="date" aria-describedby="bestBeforeHelp bestBeforeError">
+          <span class="field-help" id="bestBeforeHelp">Leave blank if there is no date to track.</span>
+          <span class="field-error" id="bestBeforeError"></span>
+        </div>
+        <div class="form-field form-field--wide">
+          <label for="itemNotes">Notes <span class="optional-mark">Optional</span></label>
+          <textarea id="itemNotes" name="notes" rows="3" maxlength="240" placeholder="A storage tip or reminder for yourself" aria-describedby="notesHelp notesError"></textarea>
+          <span class="field-help" id="notesHelp">Up to 240 characters.</span>
+          <span class="field-error" id="notesError"></span>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button class="button button--quiet" id="cancelItemDialog" type="button">Cancel</button>
+        <button class="button button--primary" id="saveItemButton" type="submit">Save item</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog dialog--compact" id="deleteDialog" aria-labelledby="deleteTitle">
+    <div class="dialog-form">
+      <p class="eyebrow eyebrow--dark">REMOVE FOOD RECORD</p>
+      <h2 id="deleteTitle">Delete this item?</h2>
+      <p class="dialog-intro" id="deleteMessage">This will permanently remove the item from your pantry history.</p>
+      <div class="dialog-actions">
+        <button class="button button--quiet" id="cancelDelete" type="button">Keep item</button>
+        <button class="button button--danger" id="confirmDelete" type="button">Delete item</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
