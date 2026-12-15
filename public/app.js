@@ -49,7 +49,11 @@ async function apiRequest(url, { method = "GET", body } = {}) {
     headers: body === undefined ? {} : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body)
   });
-  const payload = response.status === 204 ? null : await response.json();
+  if (response.status === 204) return null;
+  if (!response.headers.get("content-type")?.includes("application/json")) {
+    throw new Error(`Unexpected server response for ${method} ${url} (HTTP ${response.status}). Check the deployed API routes.`);
+  }
+  const payload = await response.json();
   if (!response.ok) throw new Error(payload?.error || "The pantry request could not be completed.");
   return payload;
 }

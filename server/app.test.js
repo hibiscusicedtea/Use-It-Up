@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { app } from "./app.js";
+import app from "../api/items/[id].js";
 import { initializeMemoryPantry } from "./database.js";
 
 test("pantry API supports the browser's create, update, status, delete, and reset flow", async (t) => {
@@ -48,6 +48,19 @@ test("pantry API supports the browser's create, update, status, delete, and rese
     body: JSON.stringify({ status: "used" })
   });
   assert.equal((await markUsed.json()).status, "used");
+
+  for (const status of ["active", "discarded", "active"]) {
+    const response = await fetch(`${baseUrl}/api/items/${createdItem.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status })
+    });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).status, status);
+    const [saved] = await (await fetch(`${baseUrl}/api/items`)).json();
+    assert.equal(saved.status, status);
+    assert.equal(saved.quantity, 2);
+  }
 
   const remove = await fetch(`${baseUrl}/api/items/${createdItem.id}`, { method: "DELETE" });
   assert.equal(remove.status, 204);

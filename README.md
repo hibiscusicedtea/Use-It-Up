@@ -6,8 +6,8 @@ Use It Up is a pantry tracker for adding, updating, searching, and reviewing foo
 
 - `public/` — website pages, styles, browser JavaScript, and the PantryItem schema.
 - `server/` — Express API, MongoDB connection, validation, and local preview server.
-- `api/[...path].js` — Vercel Function entry point for the API.
-- `vercel.json` — configures the static output directory and API function.
+- `api/items.js`, `api/items/[id].js`, `api/items/reset-demo.js`, and `api/status.js` — Vercel Function entry points for the API.
+- `vercel.json` — configures the static output directory.
 - `.env.example` — local environment-variable template; never commit `.env`.
 
 ## Local preview
@@ -50,7 +50,7 @@ Item fields and validation limits are documented in `public/pantry-item.schema.j
 ## Deploy with GitHub and Vercel
 
 1. Create a GitHub repository and push this project. Keep `.env` out of the repository; `.gitignore` already excludes it.
-2. In Vercel, import the GitHub repository. Vercel detects the `vercel.json` configuration, serves files from `public/`, and deploys the Node API function. No Netlify setup or build command is used.
+2. In Vercel, import the GitHub repository. Vercel detects the `vercel.json` configuration, serves files from `public/`, and deploys the Node API functions. No Netlify setup or build command is used.
 3. In the Vercel project's **Settings → Environment Variables**, add:
    - `MONGODB_URI` — the Atlas connection string.
    - `MONGODB_DB` — the database name (optional if included in the URI).
