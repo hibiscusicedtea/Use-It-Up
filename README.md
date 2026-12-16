@@ -4,7 +4,7 @@ Use It Up is a pantry tracker for adding, updating, searching, and reviewing foo
 
 ## Accessibility
 
-The accessibility settings include English and French, Atkinson Hyperlegible, adjustable text size and spacing, read-aloud, and standard, high-contrast light, and high-contrast dark themes. Preferences are saved in the browser.
+The accessibility settings include English and French, Atkinson Hyperlegible, adjustable text size and spacing, read-aloud, and standard, high-contrast light, high-contrast dark, and warm-light themes. Contrast preferences are personal; choose the theme that is easiest to read. Preferences are saved in the browser.
 
 ## Project structure
 

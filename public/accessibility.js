@@ -233,6 +233,8 @@ const MESSAGES = {
   contrast_standard: ["Standard", "Standard"],
   contrast_light: ["High contrast - light", "Contraste élevé - clair"],
   contrast_dark: ["High contrast - dark", "Contraste élevé - sombre"],
+  contrast_warm: ["Warm light", "Clair chaud"],
+  contrast_help: ["Comfort varies; choose the theme that feels easiest to read.", "Le confort varie; choisissez le thème le plus facile à lire."],
   read_aloud: ["Read page aloud", "Lire la page à voix haute"],
   stop_reading: ["Stop reading", "Arrêter la lecture"],
   speech_reading: ["Reading page content aloud.", "Lecture de la page en cours."],
@@ -268,7 +270,7 @@ function readPreferences() {
       textSize: [100, 110, 120, 130, 140, 150].includes(Number(saved.textSize)) ? Number(saved.textSize) : 100,
       spacing: saved.spacing === "wide" ? "wide" : "normal",
       width: saved.width === "narrow" ? "narrow" : "standard",
-      contrast: ["standard", "high-light", "high-dark"].includes(saved.contrast)
+      contrast: ["standard", "high-light", "high-dark", "warm-light"].includes(saved.contrast)
         ? saved.contrast
         : saved.highContrast === true ? "high-light" : "standard"
     };
@@ -501,7 +503,7 @@ function wirePanel() {
     updateSetting();
   });
   $("#accessibilityContrast").addEventListener("change", (event) => {
-    preferences.contrast = ["standard", "high-light", "high-dark"].includes(event.target.value)
+    preferences.contrast = ["standard", "high-light", "high-dark", "warm-light"].includes(event.target.value)
       ? event.target.value
       : "standard";
     updateSetting();
