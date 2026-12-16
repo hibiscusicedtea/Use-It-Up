@@ -1,5 +1,7 @@
 "use strict";
 
+import { suggestCategory } from "./category-suggestion.js";
+
 const ITEMS_API = "/api/items";
 
 const CATEGORIES = {
@@ -29,6 +31,7 @@ let items = [];
 let currentView = "pantry";
 let pendingDeleteId = null;
 let toastTimer = null;
+let categoryManuallySelected = false;
 
 const itemDialog = $("#itemDialog");
 const deleteDialog = $("#deleteDialog");
@@ -352,6 +355,15 @@ function validISODate(value) {
   return !Number.isNaN(date.getTime()) && localDateString(date) === value;
 }
 
+function updateCategorySuggestion() {
+  if (categoryManuallySelected) return;
+  const category = suggestCategory(itemForm.elements.name.value);
+  itemForm.elements.category.value = category;
+  $("#categorySuggestion").textContent = category
+    ? "Suggested: " + categoryName(category) + ". Change it anytime."
+    : "No suggestion found. Choose a category.";
+}
+
 function validateForm(data) {
   const errors = {};
   if (!data.name.trim()) errors.name = "Enter a food name.";
@@ -370,10 +382,14 @@ function validateForm(data) {
 function openItemDialog(id) {
   clearValidation();
   itemForm.reset();
+  categoryManuallySelected = false;
+  $("#categorySuggestion").textContent = "Start typing a food name for a category suggestion. You can change it anytime.";
   itemForm.elements.quantity.value = "1";
   $("#itemId").value = "";
   const existing = id ? items.find((item) => item.id === id) : null;
   if (existing) {
+    categoryManuallySelected = true;
+    $("#categorySuggestion").textContent = "Category suggestions are off while editing. You can change it anytime.";
     $("#dialogTitle").textContent = "Edit food item";
     $("#dialogKicker").textContent = "UPDATE PANTRY RECORD";
     $("#saveItemButton").textContent = "Save changes";
@@ -545,6 +561,7 @@ function wireEvents() {
   itemForm.addEventListener("submit", handleFormSubmit);
   itemForm.addEventListener("input", (event) => {
     const name = event.target.name;
+    if (name === "name") updateCategorySuggestion();
     const error = name && $("#" + name + "Error");
     if (error) {
       error.textContent = "";
@@ -554,6 +571,10 @@ function wireEvents() {
   });
   itemForm.addEventListener("change", (event) => {
     const name = event.target.name;
+    if (name === "category" && event.target.value) {
+      categoryManuallySelected = true;
+      $("#categorySuggestion").textContent = "Category set manually.";
+    }
     const error = name && $("#" + name + "Error");
     if (error) {
       error.textContent = "";

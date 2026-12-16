@@ -1,6 +1,6 @@
 # Use It Up
 
-Use It Up is a pantry tracker for adding, updating, searching, and reviewing food items. Its static interface lives in `public/`; a Node.js/Express API validates requests and stores records in MongoDB. The same API runs locally and as a Vercel Function.
+Use It Up is a pantry tracker for adding, updating, searching, and reviewing food items. When you add an item, its name can suggest a category; you can change the suggestion or choose a category yourself. Its static interface lives in `public/`; a Node.js/Express API validates requests and stores records in MongoDB. The same API runs locally and as a Vercel Function.
 
 ## Project structure
 

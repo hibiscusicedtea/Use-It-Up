@@ -7,7 +7,7 @@
   <meta name="description" content="A simple pantry tracker to help you remember what food you have and use it in time.">
   <title>Use It Up | Pantry tracker</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <script type="module" src="app.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -197,7 +197,7 @@
         </div>
         <div class="form-field">
           <label for="itemCategory">Category <span class="required-mark">*</span></label>
-          <select id="itemCategory" name="category" required aria-describedby="categoryError">
+          <select id="itemCategory" name="category" required aria-describedby="categorySuggestion categoryError">
             <option value="">Choose a category</option>
             <option value="produce">Produce</option>
             <option value="dairy">Dairy &amp; eggs</option>
@@ -207,6 +207,7 @@
             <option value="frozen">Frozen</option>
             <option value="other">Other</option>
           </select>
+          <span class="field-help" id="categorySuggestion" role="status" aria-live="polite">Start typing a food name for a category suggestion. You can change it anytime.</span>
           <span class="field-error" id="categoryError"></span>
         </div>
         <div class="form-field form-field--quantity">
