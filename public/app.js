@@ -272,28 +272,25 @@ function updateViewCopy() {
   const copy = {
     pantry: {
       crumb: "Pantry",
-      eyebrow: "YOUR FOOD, AT A GLANCE",
       title: "My pantry",
-      description: "A clear list of what is at home right now."
+      description: ""
     },
     soon: {
       crumb: "Use soon",
-      eyebrow: "A LITTLE NUDGE",
       title: "Use these soon",
-      description: "Items with a best-before date today, coming up, or already passed. Check the package and your own judgment."
+      description: "Check items with a best-before date coming up or passed."
     },
     history: {
       crumb: "Food history",
-      eyebrow: "YOUR RECENT CHOICES",
       title: "Food history",
-      description: "Items you marked as used or discarded. Restore one if you changed your mind."
+      description: "Used or discarded items. Restore one if needed."
     }
   }[currentView];
 
   $("#breadcrumbView").textContent = copy.crumb;
-  $("#viewEyebrow").textContent = copy.eyebrow;
   $("#viewTitle").textContent = copy.title;
   $("#viewDescription").textContent = copy.description;
+  $("#viewDescription").hidden = !copy.description;
   $("#prioritySection").hidden = currentView === "history";
   $("#openAddFromList").hidden = currentView === "history";
 
@@ -306,7 +303,7 @@ function updateViewCopy() {
     ? "When you mark food as used or discarded, it will appear here."
     : currentView === "soon"
       ? "Items with a best-before date within the next three days will show here."
-      : "Add a few groceries to see what you have and what to use soon.";
+      : "Add an item to start tracking food and dates.";
   $("#emptyAddButton").hidden = currentView !== "pantry";
 }
 
