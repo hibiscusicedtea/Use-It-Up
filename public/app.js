@@ -1,6 +1,6 @@
 "use strict";
 
-import { suggestCategory } from "./category-suggestion.js";
+import { suggestCategory, suggestLocation } from "./category-suggestion.js";
 
 const ITEMS_API = "/api/items";
 
@@ -42,6 +42,7 @@ let currentView = "pantry";
 let pendingDeleteId = null;
 let toastTimer = null;
 let categoryManuallySelected = false;
+let locationManuallySelected = false;
 
 const itemDialog = $("#itemDialog");
 const deleteDialog = $("#deleteDialog");
@@ -372,11 +373,25 @@ function validISODate(value) {
 
 function updateCategorySuggestion() {
   if (categoryManuallySelected) return;
-  const category = suggestCategory(itemForm.elements.name.value);
+  const name = itemForm.elements.name.value.trim();
+  const suggestedCategory = suggestCategory(name);
+  const category = suggestedCategory || "other";
   itemForm.elements.category.value = category;
-  $("#categorySuggestion").textContent = category
-    ? "Suggested: " + categoryName(category) + ". Change it anytime."
-    : "No suggestion found. Choose a category.";
+  $("#categorySuggestion").textContent = suggestedCategory
+    ? "Suggested: " + categoryName(category) + ". Change if needed."
+    : name
+      ? "No match. Other is selected; change if needed."
+      : "Type a name for a category suggestion. Other is selected by default.";
+  updateLocationSuggestion(category);
+}
+
+function updateLocationSuggestion(category) {
+  if (locationManuallySelected) return;
+  const location = suggestLocation(category);
+  itemForm.elements.location.value = location;
+  $("#locationSuggestion").textContent = category === "other"
+    ? "Default: Pantry. Change if needed."
+    : "Suggested: " + locationName(location) + ". Change if needed.";
 }
 
 function updateFoodNameSuggestions() {
@@ -416,13 +431,19 @@ function openItemDialog(id) {
   itemForm.reset();
   updateFoodNameSuggestions();
   categoryManuallySelected = false;
-  $("#categorySuggestion").textContent = "Start typing a food name for a category suggestion. You can change it anytime.";
+  locationManuallySelected = false;
+  $("#optionalItemDetails").open = false;
+  $("#categorySuggestion").textContent = "Type a name for a category suggestion. Other is selected by default.";
+  $("#locationSuggestion").textContent = "Default: Pantry. Change if needed.";
   itemForm.elements.quantity.value = "1";
   $("#itemId").value = "";
   const existing = id ? items.find((item) => item.id === id) : null;
   if (existing) {
     categoryManuallySelected = true;
-    $("#categorySuggestion").textContent = "Category suggestions are off while editing. You can change it anytime.";
+    locationManuallySelected = true;
+    $("#optionalItemDetails").open = Boolean(existing.bestBefore || existing.notes);
+    $("#categorySuggestion").textContent = "Saved category. Change if needed.";
+    $("#locationSuggestion").textContent = "Saved location. Change if needed.";
     $("#dialogTitle").textContent = "Edit food item";
     $("#dialogKicker").textContent = "UPDATE PANTRY RECORD";
     $("#saveItemButton").textContent = "Save changes";
@@ -609,7 +630,12 @@ function wireEvents() {
     const name = event.target.name;
     if (name === "category" && event.target.value) {
       categoryManuallySelected = true;
-      $("#categorySuggestion").textContent = "Category set manually.";
+      $("#categorySuggestion").textContent = "Selected: " + categoryName(event.target.value) + ".";
+      updateLocationSuggestion(event.target.value);
+    }
+    if (name === "location" && event.target.value) {
+      locationManuallySelected = true;
+      $("#locationSuggestion").textContent = "Selected: " + locationName(event.target.value) + ".";
     }
     const error = name && $("#" + name + "Error");
     if (error) {

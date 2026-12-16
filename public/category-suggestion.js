@@ -44,3 +44,16 @@ export function suggestCategory(name) {
   }
   return "";
 }
+
+export function suggestLocation(category) {
+  const locations = {
+    produce: "fridge",
+    dairy: "fridge",
+    "meat-seafood": "fridge",
+    pantry: "pantry",
+    bakery: "pantry",
+    frozen: "freezer",
+    other: "pantry"
+  };
+  return locations[category] || "pantry";
+}
