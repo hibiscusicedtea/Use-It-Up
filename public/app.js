@@ -48,12 +48,20 @@ const deleteDialog = $("#deleteDialog");
 const itemForm = $("#itemForm");
 const foodGrid = $("#foodGrid");
 const emptyState = $("#emptyState");
+const bannerImage = $("#bannerImage");
+const bannerImagePlaceholder = $("#bannerImagePlaceholder");
 
 function localDateString(date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return year + "-" + month + "-" + day;
+}
+
+function updateBannerImageVisibility() {
+  const imageLoaded = bannerImage.complete && bannerImage.naturalWidth > 0;
+  bannerImage.hidden = !imageLoaded;
+  bannerImagePlaceholder.hidden = imageLoaded;
 }
 
 async function apiRequest(url, { method = "GET", body } = {}) {
@@ -573,6 +581,9 @@ async function resetDemoData() {
 }
 
 function wireEvents() {
+  bannerImage.addEventListener("load", updateBannerImageVisibility);
+  bannerImage.addEventListener("error", updateBannerImageVisibility);
+  updateBannerImageVisibility();
   $$(".nav-link").forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
   $$("[data-view]").forEach((button) => {
     if (button.classList.contains("nav-link")) return;
