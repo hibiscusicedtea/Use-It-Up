@@ -1,96 +1,98 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-CA">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f8f7">
-  <meta name="description" content="A simple pantry tracker to help you remember what food you have and use it in time.">
-  <title>Use It Up | Pantry tracker</title>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="A simple pantry tracker to help you remember what food you have and use it in time." data-i18n-content="page_description">
+  <title data-i18n="page_title">Use It Up | Pantry tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Francois+One&family=Scoutie+Sans&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#mainContent" data-i18n="skip_main">Skip to main content</a>
   <div class="app-shell">
     <aside class="sidebar">
-      <a class="brand" href="index.html" aria-label="Home">
-        <span class="logo-placeholder-rectangle" aria-hidden="true"></span>
+      <a class="brand" href="index.html" aria-label="Use It Up home" data-i18n-aria-label="home">
+        <span class="logo-placeholder-rectangle"><span class="brand-wordmark">UseItUp</span></span>
       </a>
 
-      <div class="sidebar-label">YOUR KITCHEN</div>
-      <nav class="primary-nav" aria-label="Pantry views">
+      <div class="sidebar-label" data-i18n="your_kitchen">YOUR KITCHEN</div>
+      <nav class="primary-nav" aria-label="Pantry views" data-i18n-aria-label="nav_label">
         <button class="nav-link is-active" type="button" data-view="pantry" aria-current="page">
-          <span class="nav-icon" aria-hidden="true">01</span><span>My pantry</span><span class="nav-count" id="pantryNavCount">0</span>
+          <span class="nav-icon" aria-hidden="true">01</span><span data-i18n="nav_pantry">My pantry</span><span class="nav-count" id="pantryNavCount">0</span>
         </button>
         <button class="nav-link" type="button" data-view="soon">
-          <span class="nav-icon nav-icon--warm" aria-hidden="true">02</span><span>Use soon</span><span class="nav-count nav-count--warm" id="soonNavCount">0</span>
+          <span class="nav-icon nav-icon--warm" aria-hidden="true">02</span><span data-i18n="nav_soon">Use soon</span><span class="nav-count nav-count--warm" id="soonNavCount">0</span>
         </button>
         <button class="nav-link" type="button" data-view="history">
-          <span class="nav-icon nav-icon--history" aria-hidden="true">03</span><span>Food history</span>
+          <span class="nav-icon nav-icon--history" aria-hidden="true">03</span><span data-i18n="nav_history">Food history</span>
         </button>
       </nav>
 
       <div class="sidebar-bottom">
-        <a class="resource-link" href="data-model.html">
-          <span class="resource-icon" aria-hidden="true">i</span>
-          Project model &amp; validation
-        </a>
-        <a class="resource-link" href="research.html">
-          <span class="resource-icon" aria-hidden="true">R</span>
-          Research &amp; precedents
-        </a>
-        <button class="reset-link" id="resetDemoData" type="button">Reset sample pantry</button>
+        <button class="reset-link" id="resetDemoData" type="button" data-i18n="reset_sample">Reset sample pantry</button>
       </div>
     </aside>
 
-    <main class="main-content">
+    <main class="main-content" id="mainContent" tabindex="-1">
       <header class="topbar">
-        <div class="breadcrumb"><span>My kitchen</span><span class="breadcrumb-separator">/</span><strong id="breadcrumbView">Pantry</strong></div>
+        <div class="breadcrumb"><span data-i18n="my_kitchen">My kitchen</span><span class="breadcrumb-separator">/</span><strong id="breadcrumbView">Pantry</strong></div>
         <div class="topbar-actions">
           <span class="local-save"><span class="save-dot" aria-hidden="true"></span><span id="saveStatus">Connecting to pantry database</span></span>
-          <button class="button button--primary button--small" id="openAddFromTop" type="button"><span class="plus-sign" aria-hidden="true">+</span> Add food</button>
         </div>
       </header>
 
-      <section class="welcome-card" aria-labelledby="welcomeHeading">
+      <section class="welcome-card welcome-card--pantry" id="welcomeCard" aria-labelledby="welcomeHeading">
         <div class="welcome-copy">
-          <h1 id="welcomeHeading">Know what you have.<br><span>Use it before it goes.</span></h1>
-          <p class="welcome-description">Keep the food you already bought in sight, so it is easier to use what you have and avoid buying it twice.</p>
+          <h1 id="welcomeHeading"><span id="welcomeHeadingLead">Know what you have.</span><br><span id="welcomeHeadingAccent">Use it before it goes.</span></h1>
+          <p class="welcome-description" id="welcomeDescription">Keep the food you already bought in sight, so it is easier to use what you have and avoid buying it twice.</p>
         </div>
         <div class="welcome-image-frame">
-          <img class="welcome-image" id="bannerImage" src="images/banner-image.jpg" alt="Woman checking her refrigerator with a smartphone" hidden>
-          <div class="welcome-image-placeholder" id="bannerImagePlaceholder" aria-label="Banner image placeholder">
-            <span>Your image here</span>
+          <img class="welcome-image" id="bannerImage" src="images/banner-image.jpg" alt="Woman checking her refrigerator with a smartphone" data-i18n-alt="image_pantry_alt" hidden>
+          <div class="welcome-image-placeholder" id="bannerImagePlaceholder" role="img" aria-label="Banner image placeholder. Add public/images/banner-image.jpg." data-i18n-aria-label="image_pantry_label">
+            <span data-i18n="image_placeholder">Your image here</span>
             <code>public/images/banner-image.jpg</code>
+          </div>
+          <img class="welcome-image welcome-image--soon" id="soonBannerImage" src="images/banner-image2.jpg" alt="Preparing fresh vegetables in a kitchen" data-i18n-alt="image_soon_alt" hidden>
+          <div class="welcome-image-placeholder welcome-image-placeholder--soon" id="soonBannerPlaceholder" role="img" aria-label="Use Soon banner image placeholder. Add public/images/banner-image2.jpg." data-i18n-aria-label="image_soon_label" hidden>
+            <span data-i18n="image_placeholder">Your image here</span>
+            <code>public/images/banner-image2.jpg</code>
+          </div>
+          <img class="welcome-image welcome-image--history" id="historyBannerImage" src="images/banner-image3.jpeg" alt="Choosing food from a refrigerator" data-i18n-alt="image_history_alt" hidden>
+          <div class="welcome-image-placeholder welcome-image-placeholder--history" id="historyBannerPlaceholder" role="img" aria-label="Food History banner image placeholder. Add public/images/banner-image3.jpeg." data-i18n-aria-label="image_history_label" hidden>
+            <span data-i18n="image_placeholder">Your image here</span>
+            <code>public/images/banner-image3.jpeg</code>
           </div>
         </div>
       </section>
 
-      <section class="stats-grid" aria-label="Pantry summary">
-        <article class="stat-card">
-          <div class="stat-topline"><span class="stat-label">IN YOUR PANTRY</span><span class="stat-symbol stat-symbol--green" aria-hidden="true">P</span></div>
-          <div class="stat-value-row"><strong id="activeCount">0</strong><span>items tracked</span></div>
-          <p class="stat-footnote">Across your pantry, fridge, and freezer</p>
+      <section class="stats-grid" aria-label="Pantry summary" data-i18n-aria-label="pantry_summary">
+        <article class="stat-card stat-card--clickable" data-summary-view="pantry" role="button" tabindex="0" aria-label="View pantry" data-i18n-aria-label="nav_pantry" aria-pressed="true">
+          <div class="stat-topline"><span class="stat-label" data-i18n="in_pantry">IN YOUR PANTRY</span><span class="stat-symbol stat-symbol--green" id="pantryStatSymbol" aria-hidden="true"></span></div>
+          <div class="stat-value-row"><strong id="activeCount">0</strong><span data-i18n="items_tracked">items tracked</span></div>
+          <p class="stat-footnote" data-i18n="tracked_across">Across your pantry, fridge, and freezer</p>
         </article>
-        <article class="stat-card stat-card--attention">
-          <div class="stat-topline"><span class="stat-label">READY TO USE</span><span class="stat-symbol stat-symbol--orange" aria-hidden="true">!</span></div>
-          <div class="stat-value-row"><strong id="soonCount">0</strong><span>items to check</span></div>
-          <p class="stat-footnote">Best-before date is today or coming up</p>
+        <article class="stat-card stat-card--clickable" data-summary-view="soon" role="button" tabindex="0" aria-label="Use soon" data-i18n-aria-label="nav_soon" aria-pressed="false">
+          <div class="stat-topline"><span class="stat-label" data-i18n="use_up_soon">USE UP SOON</span><span class="stat-symbol stat-symbol--orange" id="soonStatSymbol" aria-hidden="true"></span></div>
+          <div class="stat-value-row"><strong id="soonCount">0</strong><span data-i18n="items_to_check">items to check</span></div>
+          <p class="stat-footnote" data-i18n="upcoming_best_before">Best-before date is today or coming up</p>
         </article>
-        <article class="stat-card">
-          <div class="stat-topline"><span class="stat-label">USED THIS WEEK</span><span class="stat-symbol stat-symbol--lavender" aria-hidden="true">✓</span></div>
-          <div class="stat-value-row"><strong id="usedWeekCount">0</strong><span>items finished</span></div>
+        <article class="stat-card stat-card--clickable" data-summary-view="history" role="button" tabindex="0" aria-label="Food history" data-i18n-aria-label="nav_history" aria-pressed="false">
+          <div class="stat-topline"><span class="stat-label" data-i18n="used_this_week">USED THIS WEEK</span><span class="stat-symbol stat-symbol--history" id="historyStatSymbol" aria-hidden="true"></span></div>
+          <div class="stat-value-row"><strong id="usedWeekCount">0</strong><span data-i18n="items_finished">items finished</span></div>
         </article>
       </section>
 
       <section class="priority-section" id="prioritySection" aria-labelledby="priorityTitle">
         <div class="section-heading">
           <div>
-            <h2 id="priorityTitle">Use the good stuff first</h2>
+            <h2 id="priorityTitle" data-i18n="priority_title">Use the good stuff first</h2>
           </div>
-          <button class="text-link" type="button" data-view="soon">View list</button>
+          <button class="text-link" type="button" data-view="soon" data-i18n="view_list">View list</button>
         </div>
         <div class="priority-grid" id="priorityList"></div>
       </section>
@@ -101,7 +103,7 @@
             <h2 id="viewTitle">My pantry</h2>
             <p class="section-description" id="viewDescription">A clear list of what is at home right now.</p>
           </div>
-          <button class="button button--outline" id="openAddFromList" type="button"><span class="plus-sign" aria-hidden="true">+</span> Add an item</button>
+          <button class="button button--primary" id="openAddFromList" type="button"><span class="plus-sign" aria-hidden="true">+</span> <span data-i18n="add_item">Add an item</span></button>
         </div>
 
         <div class="filter-bar" role="search">
@@ -109,67 +111,64 @@
             <span class="search-icon" aria-hidden="true">
               <svg viewBox="0 0 20 20"><circle cx="8.6" cy="8.6" r="5.4"></circle><path d="m12.6 12.6 4 4"></path></svg>
             </span>
-            <span class="sr-only">Search food</span>
-            <input id="searchInput" type="search" placeholder="Search your food" autocomplete="off">
+            <span class="sr-only" data-i18n="search_food">Search food</span>
+            <input id="searchInput" type="search" placeholder="Search your food" data-i18n-placeholder="search_placeholder" autocomplete="off">
           </label>
           <label class="filter-select">
-            <span class="sr-only">Filter by category</span>
+            <span class="sr-only" data-i18n="filter_category">Filter by category</span>
             <select id="categoryFilter">
-              <option value="">All categories</option>
-              <option value="produce">Produce</option>
-              <option value="dairy">Dairy &amp; eggs</option>
-              <option value="meat-seafood">Meat &amp; seafood</option>
-              <option value="pantry">Pantry staples</option>
-              <option value="bakery">Bakery</option>
-              <option value="frozen">Frozen</option>
-              <option value="other">Other</option>
+              <option value="" data-i18n="all_categories">All categories</option>
+              <option value="produce" data-i18n="category_produce">Produce</option>
+              <option value="dairy" data-i18n="category_dairy">Dairy &amp; eggs</option>
+              <option value="meat-seafood" data-i18n="category_meat">Meat &amp; seafood</option>
+              <option value="pantry" data-i18n="category_pantry">Pantry staples</option>
+              <option value="bakery" data-i18n="category_bakery">Bakery</option>
+              <option value="frozen" data-i18n="category_frozen">Frozen</option>
+              <option value="other" data-i18n="category_other">Other</option>
             </select>
           </label>
           <label class="filter-select">
-            <span class="sr-only">Filter by storage location</span>
+            <span class="sr-only" data-i18n="filter_location">Filter by storage location</span>
             <select id="locationFilter">
-              <option value="">All locations</option>
-              <option value="pantry">Pantry</option>
-              <option value="fridge">Fridge</option>
-              <option value="freezer">Freezer</option>
-              <option value="other">Other</option>
+              <option value="" data-i18n="all_locations">All locations</option>
+              <option value="pantry" data-i18n="location_pantry">Pantry</option>
+              <option value="fridge" data-i18n="location_fridge">Fridge</option>
+              <option value="freezer" data-i18n="location_freezer">Freezer</option>
+              <option value="other" data-i18n="location_other">Other</option>
             </select>
           </label>
           <label class="filter-select filter-select--sort">
-            <span class="sr-only">Sort items</span>
+            <span class="sr-only" data-i18n="sort_items">Sort items</span>
             <select id="sortSelect">
-              <option value="date">Soonest date</option>
-              <option value="name">Name A to Z</option>
-              <option value="newest">Recently added</option>
+              <option value="date" data-i18n="soonest_date">Soonest date</option>
+              <option value="name" data-i18n="name_a_to_z">Name A to Z</option>
+              <option value="newest" data-i18n="recently_added">Recently added</option>
             </select>
           </label>
-          <button class="clear-filters" id="clearFilters" type="button" hidden>Clear filters</button>
+          <button class="clear-filters" id="clearFilters" type="button" data-i18n="clear_filters" hidden>Clear filters</button>
         </div>
 
-        <div class="results-line"><span id="resultsCount">0 items</span><span class="results-note" id="storageNote">Loading pantry storage</span></div>
+        <div class="results-line"><span id="resultsCount">0 items</span><span class="results-note" id="storageNote" data-i18n="storage_loading">Loading pantry storage</span></div>
         <div class="food-grid" id="foodGrid" aria-live="polite"></div>
         <div class="empty-state" id="emptyState" hidden>
-          <div class="empty-mark" aria-hidden="true">U</div>
+          <div class="empty-mark" id="emptyMark" aria-hidden="true"></div>
           <h3 id="emptyTitle">Your pantry is ready for its first item.</h3>
           <p id="emptyText">Add a few groceries to see what you have and what to use soon.</p>
-          <button class="button button--primary" id="emptyAddButton" type="button">Add your first item</button>
+          <button class="button button--primary" id="emptyAddButton" type="button" data-i18n="add_first_item">Add your first item</button>
         </div>
       </section>
 
-      <footer class="page-footer">
-        <a href="data-model.html">How this prototype stores data</a>
-      </footer>
     </main>
   </div>
 
-  <dialog class="dialog" id="itemDialog" aria-labelledby="dialogTitle">
+  <dialog class="dialog" id="itemDialog" aria-labelledby="dialogTitle" aria-describedby="dialogDescription">
     <form class="dialog-form" id="itemForm" novalidate>
       <div class="dialog-header">
         <div>
           <p class="eyebrow eyebrow--dark" id="dialogKicker">PANTRY RECORD</p>
           <h2 id="dialogTitle">Add pantry item</h2>
         </div>
-        <button class="icon-button" id="closeItemDialog" type="button" aria-label="Close form">×</button>
+        <button class="icon-button" id="closeItemDialog" type="button" aria-label="Close form" data-i18n-aria-label="close_form">×</button>
       </div>
       <p class="dialog-intro" id="dialogDescription">Choose a food to fill in common details. Confirm the best-before date before saving.</p>
       <div class="form-error-summary" id="formErrorSummary" role="alert" hidden>Please fix the highlighted fields.</div>
@@ -177,95 +176,150 @@
 
       <div class="form-grid">
         <div class="form-field form-field--wide">
-          <label for="itemName">Food name <span class="required-mark">*</span></label>
-          <input id="itemName" name="name" type="text" maxlength="80" placeholder="e.g. Baby spinach" autocomplete="off" list="foodNameSuggestions" required aria-describedby="nameHelp nameError">
+          <label for="itemName"><span data-i18n="food_name">Food name</span> <span class="required-mark">*</span></label>
+          <input id="itemName" name="name" type="text" maxlength="80" placeholder="e.g. Baby spinach" data-i18n-placeholder="name_placeholder" autocomplete="off" list="foodNameSuggestions" required aria-describedby="nameHelp nameError">
           <datalist id="foodNameSuggestions"></datalist>
-          <span class="field-help" id="nameHelp">Start typing for food suggestions and automatic details, or enter any name.</span>
+          <span class="field-help" id="nameHelp" data-i18n="name_help">Start typing for food suggestions and automatic details, or enter any name.</span>
           <span class="field-error" id="nameError"></span>
         </div>
         <div class="form-field">
-          <label for="itemCategory">Category</label>
+          <label for="itemCategory" data-i18n="category">Category</label>
           <select id="itemCategory" name="category" required aria-describedby="categorySuggestion categoryError">
-            <option value="produce">Produce</option>
-            <option value="dairy">Dairy &amp; eggs</option>
-            <option value="meat-seafood">Meat &amp; seafood</option>
-            <option value="pantry">Pantry staples</option>
-            <option value="bakery">Bakery</option>
-            <option value="frozen">Frozen</option>
-            <option value="other" selected>Other</option>
+            <option value="produce" data-i18n="category_produce">Produce</option>
+            <option value="dairy" data-i18n="category_dairy">Dairy &amp; eggs</option>
+            <option value="meat-seafood" data-i18n="category_meat">Meat &amp; seafood</option>
+            <option value="pantry" data-i18n="category_pantry">Pantry staples</option>
+            <option value="bakery" data-i18n="category_bakery">Bakery</option>
+            <option value="frozen" data-i18n="category_frozen">Frozen</option>
+            <option value="other" selected data-i18n="category_other">Other</option>
           </select>
           <span class="field-help" id="categorySuggestion" role="status" aria-live="polite">Type a name to suggest a category. Other is the default.</span>
           <span class="field-error" id="categoryError"></span>
         </div>
         <div class="form-field form-field--quantity">
-          <label for="itemQuantity">Quantity</label>
+          <label for="itemQuantity" data-i18n="quantity">Quantity</label>
           <div class="quantity-fields">
             <input id="itemQuantity" name="quantity" type="number" inputmode="decimal" min="0.1" max="9999" step="0.1" value="1" required aria-describedby="quantityError">
-            <select id="itemUnit" name="unit" aria-label="Quantity unit" required aria-describedby="unitError">
-              <option value="item" selected>item</option>
-              <option value="bag">bag</option>
-              <option value="bunch">bunch</option>
-              <option value="bottle">bottle</option>
-              <option value="box">box</option>
-              <option value="can">can</option>
-              <option value="carton">carton</option>
-              <option value="jar">jar</option>
-              <option value="pack">pack</option>
-              <option value="g">g</option>
-              <option value="kg">kg</option>
-              <option value="ml">ml</option>
-              <option value="l">L</option>
+            <select id="itemUnit" name="unit" aria-label="Quantity unit" data-i18n-aria-label="quantity_unit" required aria-describedby="unitError">
+              <option value="item" selected data-i18n="unit_item">item</option>
+              <option value="bag" data-i18n="unit_bag">bag</option>
+              <option value="bunch" data-i18n="unit_bunch">bunch</option>
+              <option value="bottle" data-i18n="unit_bottle">bottle</option>
+              <option value="box" data-i18n="unit_box">box</option>
+              <option value="can" data-i18n="unit_can">can</option>
+              <option value="carton" data-i18n="unit_carton">carton</option>
+              <option value="jar" data-i18n="unit_jar">jar</option>
+              <option value="pack" data-i18n="unit_pack">pack</option>
+              <option value="g" data-i18n="unit_g">g</option>
+              <option value="kg" data-i18n="unit_kg">kg</option>
+              <option value="ml" data-i18n="unit_ml">ml</option>
+              <option value="l" data-i18n="unit_l">L</option>
             </select>
           </div>
           <span class="field-error" id="quantityError"></span>
           <span class="field-error" id="unitError"></span>
         </div>
         <div class="form-field">
-          <label for="itemLocation">Storage location</label>
+          <label for="itemLocation" data-i18n="storage_location">Storage location</label>
           <select id="itemLocation" name="location" required aria-describedby="locationError">
-            <option value="pantry" selected>Pantry</option>
-            <option value="fridge">Fridge</option>
-            <option value="freezer">Freezer</option>
-            <option value="other">Other</option>
+            <option value="pantry" selected data-i18n="location_pantry">Pantry</option>
+            <option value="fridge" data-i18n="location_fridge">Fridge</option>
+            <option value="freezer" data-i18n="location_freezer">Freezer</option>
+            <option value="other" data-i18n="location_other">Other</option>
           </select>
           <span class="field-help" id="locationSuggestion" role="status" aria-live="polite">Suggested from category. Change if needed.</span>
           <span class="field-error" id="locationError"></span>
         </div>
         <div class="form-field">
-          <label for="itemBestBefore">Best-before date <span class="required-mark">*</span></label>
+          <label for="itemBestBefore"><span data-i18n="best_before">Best-before date</span> <span class="required-mark">*</span></label>
           <input id="itemBestBefore" name="bestBefore" type="date" required aria-describedby="bestBeforeHelp bestBeforeError">
           <span class="field-help" id="bestBeforeHelp" role="status" aria-live="polite">Required. A typical estimate is filled in for foods in the list.</span>
           <span class="field-error" id="bestBeforeError"></span>
         </div>
         <details class="optional-details form-field--wide" id="optionalNoteDetails">
-          <summary>Optional: add a note</summary>
+          <summary data-i18n="note_optional">Optional: add a note</summary>
           <div class="form-field">
-            <label for="itemNotes">Note</label>
-            <textarea id="itemNotes" name="notes" rows="3" maxlength="240" placeholder="Add a reminder if useful" aria-describedby="notesHelp notesError"></textarea>
-            <span class="field-help" id="notesHelp">Optional, up to 240 characters.</span>
+            <label for="itemNotes" data-i18n="note">Note</label>
+            <textarea id="itemNotes" name="notes" rows="3" maxlength="240" placeholder="Add a reminder if useful" data-i18n-placeholder="note_placeholder" aria-describedby="notesHelp notesError"></textarea>
+            <span class="field-help" id="notesHelp" data-i18n="notes_help">Optional, up to 240 characters.</span>
             <span class="field-error" id="notesError"></span>
           </div>
         </details>
       </div>
       <div class="dialog-actions">
-        <button class="button button--quiet" id="cancelItemDialog" type="button">Cancel</button>
-        <button class="button button--primary" id="saveItemButton" type="submit">Save item</button>
+        <button class="button button--quiet" id="cancelItemDialog" type="button" data-i18n="cancel">Cancel</button>
+        <button class="button button--primary" id="saveItemButton" type="submit" data-i18n="save_item">Save item</button>
       </div>
     </form>
   </dialog>
 
-  <dialog class="dialog dialog--compact" id="deleteDialog" aria-labelledby="deleteTitle">
+  <dialog class="dialog dialog--compact" id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteMessage">
     <div class="dialog-form">
-      <p class="eyebrow eyebrow--dark">REMOVE FOOD RECORD</p>
-      <h2 id="deleteTitle">Delete this item?</h2>
-      <p class="dialog-intro" id="deleteMessage">This will permanently remove the item from your pantry history.</p>
+      <p class="eyebrow eyebrow--dark" data-i18n="delete_eyebrow">REMOVE FOOD RECORD</p>
+      <h2 id="deleteTitle" data-i18n="delete_title">Delete this item?</h2>
+      <p class="dialog-intro" id="deleteMessage" data-i18n="delete_message">This will permanently remove the item from your pantry history.</p>
       <div class="dialog-actions">
-        <button class="button button--quiet" id="cancelDelete" type="button">Keep item</button>
-        <button class="button button--danger" id="confirmDelete" type="button">Delete item</button>
+        <button class="button button--quiet" id="cancelDelete" type="button" data-i18n="keep_item">Keep item</button>
+        <button class="button button--danger" id="confirmDelete" type="button" data-i18n="delete_item">Delete item</button>
       </div>
     </div>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <button class="accessibility-toggle" id="accessibilityToggle" type="button" aria-label="Accessibility settings" aria-controls="accessibilityPanel" aria-expanded="false" data-i18n-aria-label="accessibility_settings"></button>
+  <section class="accessibility-panel" id="accessibilityPanel" role="dialog" aria-modal="false" aria-labelledby="accessibilityTitle" hidden>
+    <header class="accessibility-panel__header">
+      <h2 id="accessibilityTitle" data-i18n="accessibility_title">Accessibility</h2>
+      <button class="accessibility-panel__close" id="closeAccessibilityPanel" type="button" aria-label="Close accessibility settings" data-i18n-aria-label="close_accessibility">×</button>
+    </header>
+    <div class="accessibility-panel__settings">
+      <label for="accessibilityLanguage" data-i18n="language">Language</label>
+      <div class="accessibility-panel__select">
+        <select id="accessibilityLanguage">
+          <option value="en" data-i18n="language_english">English (Canada)</option>
+          <option value="fr" data-i18n="language_french">French (Canada)</option>
+        </select>
+      </div>
+
+      <label for="accessibilityFont" data-i18n="font_style">Font style</label>
+      <div class="accessibility-panel__select">
+        <select id="accessibilityFont">
+          <option value="default" data-i18n="font_default">Current: Lora + Source Sans 3</option>
+          <option value="hyperlegible" data-i18n="font_accessible">Atkinson Hyperlegible</option>
+        </select>
+      </div>
+
+      <label for="accessibilityTextSize"><span data-i18n="font_size">Text size</span> <output id="accessibilityTextSizeValue" for="accessibilityTextSize">100%</output></label>
+      <input id="accessibilityTextSize" type="range" min="100" max="150" step="10" value="100">
+
+      <label for="accessibilityLetterSpacing" data-i18n="letter_spacing">Letter spacing</label>
+      <div class="accessibility-panel__select">
+        <select id="accessibilityLetterSpacing">
+          <option value="normal" data-i18n="spacing_standard">Standard</option>
+          <option value="wide" data-i18n="spacing_wide">Wider</option>
+        </select>
+      </div>
+
+      <label for="accessibilityContentWidth" data-i18n="text_width">Text column width</label>
+      <div class="accessibility-panel__select">
+        <select id="accessibilityContentWidth">
+          <option value="standard" data-i18n="width_standard">Standard</option>
+          <option value="narrow" data-i18n="width_narrow">Narrower</option>
+        </select>
+      </div>
+
+      <label for="accessibilityContrast" data-i18n="contrast_mode">Contrast theme</label>
+      <div class="accessibility-panel__select">
+        <select id="accessibilityContrast">
+          <option value="standard" data-i18n="contrast_standard">Standard</option>
+          <option value="high-light" data-i18n="contrast_light">High contrast - light</option>
+          <option value="high-dark" data-i18n="contrast_dark">High contrast - dark</option>
+        </select>
+      </div>
+
+      <button class="accessibility-panel__speech" id="readPageAloud" type="button" aria-pressed="false" data-i18n="read_aloud">Read page aloud</button>
+      <p class="accessibility-panel__status" id="accessibilityStatus" role="status" aria-live="polite"></p>
+    </div>
+  </section>
 </body>
 </html>

@@ -2,6 +2,8 @@
 
 import { suggestCategory, suggestLocation } from "./category-suggestion.js";
 import { findFood, FOOD_NAME_SUGGESTIONS } from "./food-catalog.js";
+import { categoryIcon, lucideIcon } from "./icons.js";
+import { getLanguage, refreshAccessibleTextSize, t } from "./accessibility.js";
 
 const ITEMS_API = "/api/items";
 
@@ -38,14 +40,20 @@ let quantityManuallyChanged = false;
 let unitManuallyChanged = false;
 let bestBeforeManuallyChanged = false;
 let lastAutoFilledFood = null;
+let storageMode = "loading";
 
 const itemDialog = $("#itemDialog");
 const deleteDialog = $("#deleteDialog");
 const itemForm = $("#itemForm");
 const foodGrid = $("#foodGrid");
 const emptyState = $("#emptyState");
+const welcomeCard = $("#welcomeCard");
 const bannerImage = $("#bannerImage");
 const bannerImagePlaceholder = $("#bannerImagePlaceholder");
+const soonBannerImage = $("#soonBannerImage");
+const soonBannerPlaceholder = $("#soonBannerPlaceholder");
+const historyBannerImage = $("#historyBannerImage");
+const historyBannerPlaceholder = $("#historyBannerPlaceholder");
 
 function localDateString(date) {
   const year = date.getFullYear();
@@ -55,9 +63,15 @@ function localDateString(date) {
 }
 
 function updateBannerImageVisibility() {
-  const imageLoaded = bannerImage.complete && bannerImage.naturalWidth > 0;
-  bannerImage.hidden = !imageLoaded;
-  bannerImagePlaceholder.hidden = imageLoaded;
+  const pantryImageLoaded = bannerImage.complete && bannerImage.naturalWidth > 0;
+  const soonImageLoaded = soonBannerImage.complete && soonBannerImage.naturalWidth > 0;
+  const historyImageLoaded = historyBannerImage.complete && historyBannerImage.naturalWidth > 0;
+  bannerImage.hidden = currentView !== "pantry" || !pantryImageLoaded;
+  bannerImagePlaceholder.hidden = currentView !== "pantry" || pantryImageLoaded;
+  soonBannerImage.hidden = currentView !== "soon" || !soonImageLoaded;
+  soonBannerPlaceholder.hidden = currentView !== "soon" || soonImageLoaded;
+  historyBannerImage.hidden = currentView !== "history" || !historyImageLoaded;
+  historyBannerPlaceholder.hidden = currentView !== "history" || historyImageLoaded;
 }
 
 async function apiRequest(url, { method = "GET", body } = {}) {
@@ -71,26 +85,23 @@ async function apiRequest(url, { method = "GET", body } = {}) {
     throw new Error(`Unexpected server response for ${method} ${url} (HTTP ${response.status}). Check the deployed API routes.`);
   }
   const payload = await response.json();
-  if (!response.ok) throw new Error(payload?.error || "The pantry request could not be completed.");
+  if (!response.ok) throw new Error(payload?.error || t("request_failed"));
   return payload;
 }
 
 async function loadItems() {
   const status = $("#saveStatus");
-  status.textContent = "Connecting to pantry database";
+  status.textContent = t("status_connecting");
   try {
     const connection = await apiRequest("/api/status");
     items = await apiRequest(ITEMS_API);
-    status.textContent = connection.storage === "memory"
-      ? "Demo memory (not saved)"
-      : "Saved to pantry database";
-    $("#storageNote").textContent = connection.storage === "memory"
-      ? "Preview data resets when the server stops"
-      : "Your list is stored in the pantry database";
+    storageMode = connection.storage === "memory" ? "memory" : "database";
     render();
   } catch (error) {
-    status.textContent = "Database unavailable";
-    showToast(error.message || "Could not load pantry items.");
+    storageMode = "unavailable";
+    render();
+    status.textContent = t("status_unavailable");
+    showToast(error.message || t("load_failed"));
   }
 }
 
@@ -107,14 +118,14 @@ function formatDate(value, options) {
   if (!value) return "";
   const date = new Date(value + "T12:00:00");
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("en-CA", options || { month: "short", day: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(getLanguage() === "fr" ? "fr-CA" : "en-CA", options || { month: "short", day: "numeric" }).format(date);
 }
 
 function formatDateTime(value) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(getLanguage() === "fr" ? "fr-CA" : "en-CA", { month: "short", day: "numeric" }).format(date);
 }
 
 function daysUntil(value) {
@@ -128,12 +139,12 @@ function daysUntil(value) {
 
 function dateStatus(item) {
   const days = daysUntil(item.bestBefore);
-  if (days === null) return { label: "No date added", className: "date-badge--none" };
-  if (days < 0) return { label: "Check this date", className: "date-badge--passed" };
-  if (days === 0) return { label: "Best before today", className: "date-badge--soon" };
-  if (days <= 3) return { label: "Use soon", className: "date-badge--soon" };
-  if (days <= 7) return { label: "Coming up", className: "date-badge--later" };
-  return { label: "Plenty of time", className: "date-badge--later" };
+  if (days === null) return { label: t("date_none"), className: "date-badge--none" };
+  if (days < 0) return { label: t("date_passed"), className: "date-badge--passed" };
+  if (days === 0) return { label: t("date_today"), className: "date-badge--soon" };
+  if (days <= 3) return { label: t("date_use_soon"), className: "date-badge--soon" };
+  if (days <= 7) return { label: t("date_coming_up"), className: "date-badge--later" };
+  return { label: t("date_plenty"), className: "date-badge--later" };
 }
 
 function isUseSoon(item) {
@@ -143,21 +154,27 @@ function isUseSoon(item) {
 
 function formatQuantity(item) {
   const amount = Number(item.quantity);
-  const shown = Number.isInteger(amount) ? String(amount) : String(Number(amount.toFixed(1)));
-  return shown + " " + escapeHtml(item.unit);
+  const shown = amount.toLocaleString(getLanguage() === "fr" ? "fr-CA" : "en-CA", { maximumFractionDigits: 1 });
+  const unitKey = "unit_" + item.unit + (amount === 1 ? "" : "_plural");
+  return shown + " " + escapeHtml(t(unitKey));
 }
 
 function locationName(value) {
-  return LOCATIONS[value] || "Other";
+  const keys = { pantry: "location_pantry", fridge: "location_fridge", freezer: "location_freezer", other: "location_other" };
+  return t(keys[value] || "location_other");
 }
 
 function categoryName(value) {
-  return CATEGORIES[value] || "Other";
-}
-
-function categoryInitial(value) {
-  const label = categoryName(value);
-  return label.charAt(0);
+  const keys = {
+    produce: "category_produce",
+    dairy: "category_dairy",
+    "meat-seafood": "category_meat",
+    pantry: "category_pantry",
+    bakery: "category_bakery",
+    frozen: "category_frozen",
+    other: "category_other"
+  };
+  return t(keys[value] || "category_other");
 }
 
 function setView(view) {
@@ -193,16 +210,18 @@ function renderPriorityList() {
     .slice(0, 3);
 
   if (upcoming.length === 0) {
-    target.innerHTML = '<div class="priority-empty">Nothing needs your attention right now. Your use-soon list will appear here when you add dates.</div>';
+    target.innerHTML = '<div class="priority-empty">' + escapeHtml(t("priority_empty")) + '</div>';
     return;
   }
 
   target.innerHTML = upcoming.map((item) => {
-    const dateLabel = daysUntil(item.bestBefore) < 0 ? "Date has passed" : "Best before " + formatDate(item.bestBefore);
+    const dateLabel = daysUntil(item.bestBefore) < 0
+      ? t("date_has_passed")
+      : t("best_before_date", { date: formatDate(item.bestBefore) });
     return '<article class="priority-item">' +
-      '<span class="priority-icon">' + escapeHtml(categoryInitial(item.category)) + '</span>' +
-      '<div class="priority-copy"><strong>' + escapeHtml(item.name) + '</strong><span>' + escapeHtml(dateLabel) + " · " + formatQuantity(item) + '</span></div>' +
-      '<button type="button" data-action="edit" data-id="' + escapeHtml(item.id) + '">Edit</button>' +
+      '<span class="priority-icon priority-icon--' + escapeHtml(item.category) + '">' + categoryIcon(item.category) + '</span>' +
+      '<div class="priority-copy"><span class="priority-category">' + escapeHtml(categoryName(item.category)) + '</span><strong>' + escapeHtml(item.name) + '</strong><span>' + escapeHtml(dateLabel) + " · " + formatQuantity(item) + '</span></div>' +
+      '<button type="button" data-action="edit" data-id="' + escapeHtml(item.id) + '">' + escapeHtml(t("edit")) + '</button>' +
     '</article>';
   }).join("");
 }
@@ -240,25 +259,25 @@ function filteredItems() {
 function renderFoodCard(item) {
   const historic = item.status !== "active";
   const status = historic
-    ? { label: item.status === "used" ? "Used" : "Discarded", className: item.status === "used" ? "date-badge--used" : "date-badge--discarded" }
+    ? { label: t(item.status === "used" ? "marked_used" : "marked_discarded"), className: item.status === "used" ? "date-badge--used" : "date-badge--discarded" }
     : dateStatus(item);
   const dateCopy = historic
     ? '<div class="status-line"><span class="status-dot status-dot--' + escapeHtml(item.status) + '"></span>' +
-      escapeHtml((item.status === "used" ? "Marked used " : "Marked discarded ") + formatDateTime(item.updatedAt)) + '</div>'
+      escapeHtml(t(item.status === "used" ? "marked_used_on" : "marked_discarded_on", { date: formatDateTime(item.updatedAt) })) + '</div>'
     : item.bestBefore
-      ? '<p class="food-card__date-text">Best before ' + escapeHtml(formatDate(item.bestBefore, { month: "long", day: "numeric", year: "numeric" })) + '</p>'
-      : '<p class="food-card__date-text">Add a date if you want a reminder in your list.</p>';
+      ? '<p class="food-card__date-text">' + escapeHtml(t("best_before_date", { date: formatDate(item.bestBefore, { month: "long", day: "numeric", year: "numeric" }) })) + '</p>'
+      : '<p class="food-card__date-text">' + escapeHtml(t("no_date_reminder")) + '</p>';
   const actions = historic
-    ? '<button class="card-action card-action--primary" type="button" data-action="restore" data-id="' + escapeHtml(item.id) + '">Restore</button>' +
-      '<button class="card-action card-action--danger" type="button" data-action="delete" data-id="' + escapeHtml(item.id) + '">Delete</button>'
-    : '<button class="card-action" type="button" data-action="edit" data-id="' + escapeHtml(item.id) + '">Edit</button>' +
-      '<button class="card-action card-action--primary" type="button" data-action="used" data-id="' + escapeHtml(item.id) + '">Mark used</button>' +
-      '<button class="card-action card-action--danger" type="button" data-action="discarded" data-id="' + escapeHtml(item.id) + '">Discard</button>' +
-      '<button class="card-action card-action--danger" type="button" data-action="delete" data-id="' + escapeHtml(item.id) + '">Delete</button>';
+    ? '<button class="card-action card-action--primary" type="button" data-action="restore" data-id="' + escapeHtml(item.id) + '">' + escapeHtml(t("restore")) + '</button>' +
+      '<button class="card-action card-action--danger" type="button" data-action="delete" data-id="' + escapeHtml(item.id) + '">' + escapeHtml(t("delete")) + '</button>'
+    : '<button class="card-action" type="button" data-action="edit" data-id="' + escapeHtml(item.id) + '">' + escapeHtml(t("edit")) + '</button>' +
+      '<button class="card-action card-action--primary" type="button" data-action="used" data-id="' + escapeHtml(item.id) + '">' + escapeHtml(t("mark_used")) + '</button>' +
+      '<button class="card-action card-action--danger" type="button" data-action="discarded" data-id="' + escapeHtml(item.id) + '">' + escapeHtml(t("discard")) + '</button>' +
+      '<button class="card-action card-action--danger" type="button" data-action="delete" data-id="' + escapeHtml(item.id) + '">' + escapeHtml(t("delete")) + '</button>';
 
   return '<article class="food-card" data-item-id="' + escapeHtml(item.id) + '">' +
     '<div class="food-card__top">' +
-      '<span class="food-mark food-mark--' + escapeHtml(item.category) + '" aria-hidden="true">' + escapeHtml(categoryInitial(item.category)) + '</span>' +
+      '<span class="food-mark food-mark--' + escapeHtml(item.category) + '" aria-hidden="true">' + categoryIcon(item.category) + '</span>' +
       '<div class="food-card__title"><p class="food-card__category">' + escapeHtml(categoryName(item.category)) + '</p><h3 title="' + escapeHtml(item.name) + '">' + escapeHtml(item.name) + '</h3></div>' +
       '<span class="date-badge ' + status.className + '">' + escapeHtml(status.label) + '</span>' +
     '</div>' +
@@ -275,22 +294,37 @@ function renderFoodCard(item) {
 function updateViewCopy() {
   const copy = {
     pantry: {
-      crumb: "Pantry",
-      title: "My pantry",
-      description: ""
+      crumb: t("breadcrumb_pantry"),
+      title: t("my_pantry"),
+      description: "",
+      bannerLead: t("banner_pantry_lead"),
+      bannerAccent: t("banner_pantry_accent"),
+      bannerDescription: t("banner_pantry_description")
     },
     soon: {
-      crumb: "Use soon",
-      title: "Use these soon",
-      description: "Check items with a best-before date coming up or passed."
+      crumb: t("nav_soon"),
+      title: t("view_soon_title"),
+      description: t("view_soon_description"),
+      bannerLead: t("banner_soon_lead"),
+      bannerAccent: t("banner_soon_accent"),
+      bannerDescription: t("banner_soon_description")
     },
     history: {
-      crumb: "Food history",
-      title: "Food history",
-      description: "Used or discarded items. Restore one if needed."
+      crumb: t("nav_history"),
+      title: t("view_history_title"),
+      description: t("view_history_description"),
+      bannerLead: t("banner_history_lead"),
+      bannerAccent: t("banner_history_accent"),
+      bannerDescription: t("banner_history_description")
     }
   }[currentView];
 
+  welcomeCard.classList.toggle("welcome-card--pantry", currentView === "pantry");
+  welcomeCard.classList.toggle("welcome-card--soon", currentView === "soon");
+  welcomeCard.classList.toggle("welcome-card--history", currentView === "history");
+  $("#welcomeHeadingLead").textContent = copy.bannerLead;
+  $("#welcomeHeadingAccent").textContent = copy.bannerAccent;
+  $("#welcomeDescription").textContent = copy.bannerDescription;
   $("#breadcrumbView").textContent = copy.crumb;
   $("#viewTitle").textContent = copy.title;
   $("#viewDescription").textContent = copy.description;
@@ -298,17 +332,24 @@ function updateViewCopy() {
   $("#prioritySection").hidden = currentView === "history";
   $("#openAddFromList").hidden = currentView === "history";
 
-  $("#emptyTitle").textContent = currentView === "history"
-    ? "Your food history is empty."
+  $("#emptyTitle").textContent = t(currentView === "history"
+    ? "empty_history_title"
     : currentView === "soon"
-      ? "Nothing is on your use-soon list."
-      : "Your pantry is ready for its first item.";
-  $("#emptyText").textContent = currentView === "history"
-    ? "When you mark food as used or discarded, it will appear here."
+      ? "empty_soon_title"
+      : "empty_pantry_title");
+  $("#emptyText").textContent = t(currentView === "history"
+    ? "empty_history_text"
     : currentView === "soon"
-      ? "Items with a best-before date within the next three days will show here."
-      : "Add an item to start tracking food and dates.";
+      ? "empty_soon_text"
+      : "empty_pantry_text");
   $("#emptyAddButton").hidden = currentView !== "pantry";
+  $$("[data-summary-view]").forEach((card) => {
+    const selected = card.dataset.summaryView === currentView;
+    card.classList.toggle("stat-card--current", selected);
+    card.classList.toggle("stat-card--current-" + card.dataset.summaryView, selected);
+    card.setAttribute("aria-pressed", String(selected));
+  });
+  updateBannerImageVisibility();
 }
 
 function render() {
@@ -319,10 +360,24 @@ function render() {
   foodGrid.innerHTML = results.map(renderFoodCard).join("");
   foodGrid.hidden = results.length === 0;
   emptyState.hidden = results.length !== 0;
-  $("#resultsCount").textContent = results.length + (results.length === 1 ? " item" : " items");
+  $("#resultsCount").textContent = t(results.length === 1 ? "results_one" : "results_many", { count: results.length });
+  $("#saveStatus").textContent = t({
+    loading: "status_connecting",
+    memory: "status_demo",
+    database: "status_saved",
+    unavailable: "status_unavailable"
+  }[storageMode]);
 
   const hasFilters = $("#searchInput").value.trim() !== "" || $("#categoryFilter").value !== "" || $("#locationFilter").value !== "";
   $("#clearFilters").hidden = !hasFilters;
+  const storageNoteKey = {
+    loading: "storage_loading",
+    memory: "storage_preview",
+    database: "storage_saved",
+    unavailable: "storage_unavailable"
+  }[storageMode];
+  $("#storageNote").textContent = t(storageNoteKey);
+  refreshAccessibleTextSize();
 }
 
 function showToast(message) {
@@ -355,6 +410,7 @@ function setValidationErrors(errors) {
   });
   if (names.length) {
     $("#formErrorSummary").hidden = false;
+    $("#formErrorSummary").textContent = t("form_error_summary");
     const first = itemForm.elements[names[0]];
     if (first) first.focus();
   }
@@ -373,10 +429,10 @@ function updateCategorySuggestion() {
   const category = suggestedCategory || "other";
   itemForm.elements.category.value = category;
   $("#categorySuggestion").textContent = suggestedCategory
-    ? "Suggested: " + categoryName(category) + ". Change if needed."
+    ? t("category_suggested", { category: categoryName(category) })
     : name
-      ? "No match. Other is selected; change if needed."
-      : "Type a name for a category suggestion. Other is selected by default.";
+      ? t("category_no_match")
+      : t("category_default");
   updateLocationSuggestion(category);
 }
 
@@ -385,8 +441,8 @@ function updateLocationSuggestion(category) {
   const location = suggestLocation(category);
   itemForm.elements.location.value = location;
   $("#locationSuggestion").textContent = category === "other"
-    ? "Default: Pantry. Change if needed."
-    : "Suggested: " + locationName(location) + ". Change if needed.";
+    ? t("location_default")
+    : t("location_suggested", { location: locationName(location) });
 }
 
 function estimatedDate(days) {
@@ -402,17 +458,17 @@ function updateFoodNameDetails() {
   if (food) {
     if (!categoryManuallySelected) {
       itemForm.elements.category.value = food.category;
-      $("#categorySuggestion").textContent = "Filled from food list: " + categoryName(food.category) + ". Change if needed.";
+      $("#categorySuggestion").textContent = t("category_filled", { category: categoryName(food.category) });
     }
     if (!locationManuallySelected) {
       itemForm.elements.location.value = food.location;
-      $("#locationSuggestion").textContent = "Filled from food list: " + locationName(food.location) + ". Change if needed.";
+      $("#locationSuggestion").textContent = t("location_filled", { location: locationName(food.location) });
     }
     if (!quantityManuallyChanged) itemForm.elements.quantity.value = String(food.quantity);
     if (!unitManuallyChanged) itemForm.elements.unit.value = food.unit;
     if (!bestBeforeManuallyChanged) {
       itemForm.elements.bestBefore.value = estimatedDate(food.bestBeforeDays);
-      $("#bestBeforeHelp").textContent = "Typical estimate only: about " + food.bestBeforeDays + " days from today. Check the package label and adjust.";
+      $("#bestBeforeHelp").textContent = t("date_estimate", { days: food.bestBeforeDays });
     }
     lastAutoFilledFood = food;
     return;
@@ -422,7 +478,7 @@ function updateFoodNameDetails() {
     if (!quantityManuallyChanged) itemForm.elements.quantity.value = "1";
     if (!unitManuallyChanged) itemForm.elements.unit.value = "item";
     if (!bestBeforeManuallyChanged) itemForm.elements.bestBefore.value = "";
-    $("#bestBeforeHelp").textContent = "Enter the best-before date from the package or your own estimate.";
+    $("#bestBeforeHelp").textContent = t("date_enter");
     lastAutoFilledFood = null;
   }
 }
@@ -446,17 +502,17 @@ function updateFoodNameSuggestions() {
 
 function validateForm(data) {
   const errors = {};
-  if (!data.name.trim()) errors.name = "Enter a food name.";
-  else if (data.name.trim().length > 80) errors.name = "Keep the name to 80 characters or fewer.";
-  if (!Object.prototype.hasOwnProperty.call(CATEGORIES, data.category)) errors.category = "Choose a category.";
-  if (!Number.isFinite(data.quantity) || data.quantity <= 0) errors.quantity = "Enter a quantity greater than zero.";
-  else if (data.quantity > 9999) errors.quantity = "Quantity must be 9,999 or less.";
-  else if (Math.abs(data.quantity * 10 - Math.round(data.quantity * 10)) > 0.00001) errors.quantity = "Use up to one decimal place.";
-  if (!UNITS.includes(data.unit)) errors.unit = "Choose a unit.";
-  if (!Object.prototype.hasOwnProperty.call(LOCATIONS, data.location)) errors.location = "Choose a storage location.";
-  if (!data.bestBefore) errors.bestBefore = "Enter a best-before date.";
-  else if (!validISODate(data.bestBefore)) errors.bestBefore = "Enter a valid calendar date.";
-  if (data.notes.length > 240) errors.notes = "Keep notes to 240 characters or fewer.";
+  if (!data.name.trim()) errors.name = t("error_food_name");
+  else if (data.name.trim().length > 80) errors.name = t("error_name_length");
+  if (!Object.prototype.hasOwnProperty.call(CATEGORIES, data.category)) errors.category = t("error_category");
+  if (!Number.isFinite(data.quantity) || data.quantity <= 0) errors.quantity = t("error_quantity_positive");
+  else if (data.quantity > 9999) errors.quantity = t("error_quantity_max");
+  else if (Math.abs(data.quantity * 10 - Math.round(data.quantity * 10)) > 0.00001) errors.quantity = t("error_quantity_decimal");
+  if (!UNITS.includes(data.unit)) errors.unit = t("error_unit");
+  if (!Object.prototype.hasOwnProperty.call(LOCATIONS, data.location)) errors.location = t("error_location");
+  if (!data.bestBefore) errors.bestBefore = t("error_date_required");
+  else if (!validISODate(data.bestBefore)) errors.bestBefore = t("error_date_invalid");
+  if (data.notes.length > 240) errors.notes = t("error_notes_length");
   return errors;
 }
 
@@ -471,9 +527,10 @@ function openItemDialog(id) {
   bestBeforeManuallyChanged = false;
   lastAutoFilledFood = null;
   $("#optionalNoteDetails").open = false;
-  $("#categorySuggestion").textContent = "Type a name for a category suggestion. Other is selected by default.";
-  $("#locationSuggestion").textContent = "Default: Pantry. Change if needed.";
-  $("#bestBeforeHelp").textContent = "Required. A typical estimate is filled in for foods in the list.";
+  $("#categorySuggestion").textContent = t("category_default");
+  $("#locationSuggestion").textContent = t("location_default");
+  $("#bestBeforeHelp").textContent = t("best_required_help");
+  $("#dialogDescription").textContent = t("form_intro");
   itemForm.elements.quantity.value = "1";
   $("#itemId").value = "";
   const existing = id ? items.find((item) => item.id === id) : null;
@@ -484,12 +541,12 @@ function openItemDialog(id) {
     unitManuallyChanged = true;
     bestBeforeManuallyChanged = true;
     $("#optionalNoteDetails").open = false;
-    $("#categorySuggestion").textContent = "Saved category. Change if needed.";
-    $("#locationSuggestion").textContent = "Saved location. Change if needed.";
-    $("#bestBeforeHelp").textContent = "Saved best-before date. Change if needed.";
-    $("#dialogTitle").textContent = "Edit food item";
-    $("#dialogKicker").textContent = "UPDATE PANTRY RECORD";
-    $("#saveItemButton").textContent = "Save changes";
+    $("#categorySuggestion").textContent = t("category_saved");
+    $("#locationSuggestion").textContent = t("location_saved");
+    $("#bestBeforeHelp").textContent = t("date_saved");
+    $("#dialogTitle").textContent = t("edit_food_item");
+    $("#dialogKicker").textContent = t("update_record");
+    $("#saveItemButton").textContent = t("save_changes");
     $("#itemId").value = existing.id;
     itemForm.elements.name.value = existing.name;
     itemForm.elements.category.value = existing.category;
@@ -499,9 +556,9 @@ function openItemDialog(id) {
     itemForm.elements.bestBefore.value = existing.bestBefore || "";
     itemForm.elements.notes.value = existing.notes || "";
   } else {
-    $("#dialogTitle").textContent = "Add pantry item";
-    $("#dialogKicker").textContent = "PANTRY RECORD";
-    $("#saveItemButton").textContent = "Save item";
+    $("#dialogTitle").textContent = t("add_pantry_item");
+    $("#dialogKicker").textContent = t("pantry_record");
+    $("#saveItemButton").textContent = t("save_item");
   }
   if (!itemDialog.open) itemDialog.showModal();
   window.setTimeout(() => $("#itemName").focus(), 0);
@@ -543,7 +600,7 @@ async function handleFormSubmit(event) {
       $("#locationFilter").value = "";
     }
   } catch (error) {
-    showToast(error.message || "Could not save this pantry item.");
+    showToast(error.message || t("save_failed"));
     return;
   }
 
@@ -555,7 +612,7 @@ async function handleFormSubmit(event) {
     else button.removeAttribute("aria-current");
   });
   render();
-  showToast(recordId ? "Pantry item updated." : "Food added to your pantry.");
+  showToast(t(recordId ? "toast_updated" : "toast_added"));
 }
 
 async function markStatus(id, status) {
@@ -567,11 +624,11 @@ async function markStatus(id, status) {
     });
     items = items.map((item) => item.id === updatedItem.id ? updatedItem : item);
   } catch (error) {
-    showToast(error.message || "Could not update this pantry item.");
+    showToast(error.message || t("update_failed"));
     return;
   }
   render();
-  showToast(status === "used" ? "Marked as used. Nice work." : "Marked as discarded.");
+  showToast(t(status === "used" ? "toast_used" : "toast_discarded"));
 }
 
 async function restoreItem(id) {
@@ -582,18 +639,18 @@ async function restoreItem(id) {
     });
     items = items.map((item) => item.id === updatedItem.id ? updatedItem : item);
   } catch (error) {
-    showToast(error.message || "Could not restore this pantry item.");
+    showToast(error.message || t("restore_failed"));
     return;
   }
   setView("pantry");
-  showToast("Item restored to your pantry.");
+  showToast(t("toast_restored"));
 }
 
 function requestDelete(id) {
   const item = items.find((record) => record.id === id);
   if (!item) return;
   pendingDeleteId = id;
-  $("#deleteMessage").textContent = "“" + item.name + "” will be permanently removed from your pantry history.";
+  $("#deleteMessage").textContent = t("delete_message_named", { name: item.name });
   deleteDialog.showModal();
 }
 
@@ -603,13 +660,13 @@ async function deleteItem() {
     await apiRequest(ITEMS_API + "/" + encodeURIComponent(pendingDeleteId), { method: "DELETE" });
     items = items.filter((item) => item.id !== pendingDeleteId);
   } catch (error) {
-    showToast(error.message || "Could not delete this pantry item.");
+    showToast(error.message || t("delete_failed"));
     return;
   }
   pendingDeleteId = null;
   if (deleteDialog.open) deleteDialog.close();
   render();
-  showToast("Pantry record deleted.");
+  showToast(t("toast_deleted"));
 }
 
 function handleGridAction(event) {
@@ -633,27 +690,41 @@ function resetFilters() {
 }
 
 async function resetDemoData() {
-  if (!window.confirm("Replace every item in the pantry database with the original sample items?")) return;
+  if (!window.confirm(t("confirm_reset"))) return;
   try {
     items = await apiRequest(ITEMS_API + "/reset-demo", { method: "POST" });
   } catch (error) {
-    showToast(error.message || "Could not restore the sample pantry.");
+    showToast(error.message || t("reset_failed"));
     return;
   }
   setView("pantry");
-  showToast("Sample pantry restored.");
+  showToast(t("toast_reset"));
 }
 
 function wireEvents() {
-  bannerImage.addEventListener("load", updateBannerImageVisibility);
-  bannerImage.addEventListener("error", updateBannerImageVisibility);
+  window.addEventListener("useitup:languagechange", render);
+  [bannerImage, soonBannerImage, historyBannerImage].forEach((image) => {
+    image.addEventListener("load", updateBannerImageVisibility);
+    image.addEventListener("error", updateBannerImageVisibility);
+  });
   updateBannerImageVisibility();
+  $("#pantryStatSymbol").innerHTML = lucideIcon("package");
+  $("#soonStatSymbol").innerHTML = lucideIcon("clock");
+  $("#historyStatSymbol").innerHTML = lucideIcon("check");
+  $("#emptyMark").innerHTML = lucideIcon("package");
   $$(".nav-link").forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
+  $$("[data-summary-view]").forEach((card) => {
+    card.addEventListener("click", () => setView(card.dataset.summaryView));
+    card.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      setView(card.dataset.summaryView);
+    });
+  });
   $$("[data-view]").forEach((button) => {
     if (button.classList.contains("nav-link")) return;
     button.addEventListener("click", () => setView(button.dataset.view));
   });
-  $("#openAddFromTop").addEventListener("click", () => openItemDialog());
   $("#openAddFromList").addEventListener("click", () => openItemDialog());
   $("#emptyAddButton").addEventListener("click", () => openItemDialog());
   $("#closeItemDialog").addEventListener("click", closeItemDialog);
@@ -666,7 +737,7 @@ function wireEvents() {
     if (name === "unit") unitManuallyChanged = true;
     if (name === "bestBefore") {
       bestBeforeManuallyChanged = true;
-      $("#bestBeforeHelp").textContent = "Date set by you. Check the package label if available.";
+      $("#bestBeforeHelp").textContent = t("date_manual");
     }
     const error = name && $("#" + name + "Error");
     if (error) {
@@ -682,16 +753,16 @@ function wireEvents() {
     if (name === "unit") unitManuallyChanged = true;
     if (name === "bestBefore") {
       bestBeforeManuallyChanged = true;
-      $("#bestBeforeHelp").textContent = "Date set by you. Check the package label if available.";
+      $("#bestBeforeHelp").textContent = t("date_manual");
     }
     if (name === "category" && event.target.value) {
       categoryManuallySelected = true;
-      $("#categorySuggestion").textContent = "Selected: " + categoryName(event.target.value) + ".";
+      $("#categorySuggestion").textContent = t("category_selected", { category: categoryName(event.target.value) });
       updateLocationSuggestion(event.target.value);
     }
     if (name === "location" && event.target.value) {
       locationManuallySelected = true;
-      $("#locationSuggestion").textContent = "Selected: " + locationName(event.target.value) + ".";
+      $("#locationSuggestion").textContent = t("location_selected", { location: locationName(event.target.value) });
     }
     const error = name && $("#" + name + "Error");
     if (error) {

@@ -2,6 +2,10 @@
 
 Use It Up is a pantry tracker for adding, updating, searching, and reviewing food items. Common food-name suggestions can fill in a category, quantity, storage location, and editable typical best-before estimate; users can change these values. The best-before date is required, while notes are optional. Its static interface lives in `public/`; a Node.js/Express API validates requests and stores records in MongoDB. The same API runs locally and as a Vercel Function.
 
+## Accessibility
+
+The accessibility settings include English and French, Atkinson Hyperlegible, adjustable text size and spacing, read-aloud, and standard, high-contrast light, and high-contrast dark themes. Preferences are saved in the browser.
+
 ## Project structure
 
 - `public/` — website pages, styles, browser JavaScript, and the PantryItem schema.
@@ -46,6 +50,14 @@ All responses use JSON except successful deletes (`204 No Content`).
 | `POST` | `/api/items/reset-demo` | Replace all pantry records with sample data. |
 
 Item fields and validation limits are documented in `public/pantry-item.schema.json` and enforced on the server as well as in the browser. Food suggestions and their typical date estimates are stored locally in `public/food-catalog.js`; estimates are prompts to check or update the package date, not guaranteed shelf-life guidance.
+
+## Icons
+
+The interface uses Lucide's consistent open-source SVG icon family. The icons are embedded in `public/icons.js`; see `public/icons/LICENSE.txt` for the license.
+
+## Banner images
+
+The Pantry, Use Soon, and Food History banners use `public/images/banner-image.jpg`, `public/images/banner-image2.jpg`, and `public/images/banner-image3.jpeg`, respectively. If an image is unavailable, the banner displays a placeholder labeled with the expected file path.
 
 ## Deploy with GitHub and Vercel
 
