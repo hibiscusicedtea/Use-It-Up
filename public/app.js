@@ -23,6 +23,16 @@ const LOCATIONS = {
 
 const UNITS = ["item", "bag", "bunch", "bottle", "box", "can", "carton", "jar", "pack", "g", "kg", "ml", "l"];
 const STATUSES = ["active", "used", "discarded"];
+const COMMON_FOOD_NAMES = [
+  "Apples", "Avocado", "Baby spinach", "Bananas", "Bell pepper", "Blueberries",
+  "Bread", "Broccoli", "Butter", "Carrots", "Cheddar cheese", "Chicken breast",
+  "Chicken thighs", "Cilantro", "Cottage cheese", "Cucumber", "Eggs", "Flour",
+  "Garlic", "Ground beef", "Ground turkey", "Greek yogurt", "Green onions",
+  "Lemons", "Lettuce", "Milk", "Mushrooms", "Oat milk", "Olive oil", "Onions",
+  "Oranges", "Pasta", "Peanut butter", "Potatoes", "Rice", "Salmon", "Salsa",
+  "Sausage", "Shrimp", "Sour cream", "Strawberries", "Tomatoes", "Tortillas",
+  "Turkey", "Yogurt", "Zucchini"
+];
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -364,6 +374,23 @@ function updateCategorySuggestion() {
     : "No suggestion found. Choose a category.";
 }
 
+function updateFoodNameSuggestions() {
+  const names = new Map();
+  [...COMMON_FOOD_NAMES, ...items.map((item) => item.name)].forEach((name) => {
+    const trimmedName = name.trim();
+    if (trimmedName) names.set(trimmedName.toLowerCase(), trimmedName);
+  });
+
+  const suggestions = Array.from(names.values())
+    .sort((a, b) => a.localeCompare(b))
+    .map((name) => {
+      const option = document.createElement("option");
+      option.value = name;
+      return option;
+    });
+  $("#foodNameSuggestions").replaceChildren(...suggestions);
+}
+
 function validateForm(data) {
   const errors = {};
   if (!data.name.trim()) errors.name = "Enter a food name.";
@@ -382,6 +409,7 @@ function validateForm(data) {
 function openItemDialog(id) {
   clearValidation();
   itemForm.reset();
+  updateFoodNameSuggestions();
   categoryManuallySelected = false;
   $("#categorySuggestion").textContent = "Start typing a food name for a category suggestion. You can change it anytime.";
   itemForm.elements.quantity.value = "1";

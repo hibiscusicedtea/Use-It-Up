@@ -192,7 +192,9 @@
       <div class="form-grid">
         <div class="form-field form-field--wide">
           <label for="itemName">Food name <span class="required-mark">*</span></label>
-          <input id="itemName" name="name" type="text" maxlength="80" placeholder="e.g. Baby spinach" autocomplete="off" required aria-describedby="nameError">
+          <input id="itemName" name="name" type="text" maxlength="80" placeholder="e.g. Baby spinach" autocomplete="off" list="foodNameSuggestions" required aria-describedby="nameHelp nameError">
+          <datalist id="foodNameSuggestions"></datalist>
+          <span class="field-help" id="nameHelp">Start typing to see food suggestions, or enter any name.</span>
           <span class="field-error" id="nameError"></span>
         </div>
         <div class="form-field">
