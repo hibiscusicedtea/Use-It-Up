@@ -16,7 +16,6 @@
   <div class="app-shell">
     <aside class="sidebar">
       <a class="brand" href="index.html" aria-label="Home">
-        <span class="logo-placeholder-square" aria-hidden="true"></span>
         <span class="logo-placeholder-rectangle" aria-hidden="true"></span>
       </a>
 
@@ -172,7 +171,7 @@
         </div>
         <button class="icon-button" id="closeItemDialog" type="button" aria-label="Close form">×</button>
       </div>
-      <p class="dialog-intro" id="dialogDescription">Enter a name. Category and storage are suggested; other details are optional.</p>
+      <p class="dialog-intro" id="dialogDescription">Choose a food to fill in common details. Confirm the best-before date before saving.</p>
       <div class="form-error-summary" id="formErrorSummary" role="alert" hidden>Please fix the highlighted fields.</div>
       <input id="itemId" name="id" type="hidden">
 
@@ -181,7 +180,7 @@
           <label for="itemName">Food name <span class="required-mark">*</span></label>
           <input id="itemName" name="name" type="text" maxlength="80" placeholder="e.g. Baby spinach" autocomplete="off" list="foodNameSuggestions" required aria-describedby="nameHelp nameError">
           <datalist id="foodNameSuggestions"></datalist>
-          <span class="field-help" id="nameHelp">Start typing to see food suggestions, or enter any name.</span>
+          <span class="field-help" id="nameHelp">Start typing for food suggestions and automatic details, or enter any name.</span>
           <span class="field-error" id="nameError"></span>
         </div>
         <div class="form-field">
@@ -232,21 +231,19 @@
           <span class="field-help" id="locationSuggestion" role="status" aria-live="polite">Suggested from category. Change if needed.</span>
           <span class="field-error" id="locationError"></span>
         </div>
-        <details class="optional-details form-field--wide" id="optionalItemDetails">
-          <summary>Optional: add a best-before date or note</summary>
-          <div class="optional-fields-grid">
-            <div class="form-field">
-              <label for="itemBestBefore">Best-before date</label>
-              <input id="itemBestBefore" name="bestBefore" type="date" aria-describedby="bestBeforeHelp bestBeforeError">
-              <span class="field-help" id="bestBeforeHelp">Helps show what to use soon.</span>
-              <span class="field-error" id="bestBeforeError"></span>
-            </div>
-            <div class="form-field">
-              <label for="itemNotes">Note</label>
-              <textarea id="itemNotes" name="notes" rows="3" maxlength="240" placeholder="Add a reminder if useful" aria-describedby="notesHelp notesError"></textarea>
-              <span class="field-help" id="notesHelp">Optional, up to 240 characters.</span>
-              <span class="field-error" id="notesError"></span>
-            </div>
+        <div class="form-field">
+          <label for="itemBestBefore">Best-before date <span class="required-mark">*</span></label>
+          <input id="itemBestBefore" name="bestBefore" type="date" required aria-describedby="bestBeforeHelp bestBeforeError">
+          <span class="field-help" id="bestBeforeHelp" role="status" aria-live="polite">Required. A typical estimate is filled in for foods in the list.</span>
+          <span class="field-error" id="bestBeforeError"></span>
+        </div>
+        <details class="optional-details form-field--wide" id="optionalNoteDetails">
+          <summary>Optional: add a note</summary>
+          <div class="form-field">
+            <label for="itemNotes">Note</label>
+            <textarea id="itemNotes" name="notes" rows="3" maxlength="240" placeholder="Add a reminder if useful" aria-describedby="notesHelp notesError"></textarea>
+            <span class="field-help" id="notesHelp">Optional, up to 240 characters.</span>
+            <span class="field-error" id="notesError"></span>
           </div>
         </details>
       </div>

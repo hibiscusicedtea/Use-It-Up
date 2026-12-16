@@ -11,6 +11,7 @@
     "quantity",
     "unit",
     "location",
+    "bestBefore",
     "status",
     "createdAt",
     "updatedAt"
@@ -45,7 +46,7 @@
       "enum": ["pantry", "fridge", "freezer", "other"]
     },
     "bestBefore": {
-      "type": ["string", "null"],
+      "type": "string",
       "format": "date"
     },
     "status": {

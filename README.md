@@ -1,6 +1,6 @@
 # Use It Up
 
-Use It Up is a pantry tracker for adding, updating, searching, and reviewing food items. When you add an item, its name can suggest a category; you can change the suggestion or choose a category yourself. Its static interface lives in `public/`; a Node.js/Express API validates requests and stores records in MongoDB. The same API runs locally and as a Vercel Function.
+Use It Up is a pantry tracker for adding, updating, searching, and reviewing food items. Common food-name suggestions can fill in a category, quantity, storage location, and editable typical best-before estimate; users can change these values. The best-before date is required, while notes are optional. Its static interface lives in `public/`; a Node.js/Express API validates requests and stores records in MongoDB. The same API runs locally and as a Vercel Function.
 
 ## Project structure
 
@@ -45,7 +45,7 @@ All responses use JSON except successful deletes (`204 No Content`).
 | `DELETE` | `/api/items/:id` | Permanently delete an item. |
 | `POST` | `/api/items/reset-demo` | Replace all pantry records with sample data. |
 
-Item fields and validation limits are documented in `public/pantry-item.schema.json` and enforced on the server as well as in the browser.
+Item fields and validation limits are documented in `public/pantry-item.schema.json` and enforced on the server as well as in the browser. Food suggestions and their typical date estimates are stored locally in `public/food-catalog.js`; estimates are prompts to check or update the package date, not guaranteed shelf-life guidance.
 
 ## Deploy with GitHub and Vercel
 

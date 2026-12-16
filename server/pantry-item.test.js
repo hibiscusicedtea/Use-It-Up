@@ -37,6 +37,15 @@ test("invalid dates, unsupported values, and excessive precision are rejected", 
   assert.ok(result.errors.location);
 });
 
+test("best-before date is required", () => {
+  for (const bestBefore of [undefined, ""]) {
+    const item = { ...validItem };
+    if (bestBefore === undefined) delete item.bestBefore;
+    else item.bestBefore = bestBefore;
+    assert.ok(validatePantryItem(item).errors.bestBefore);
+  }
+});
+
 test("server rejects client-supplied IDs and other unsupported fields", () => {
   const result = validatePantryItem({ ...validItem, id: "client-id" });
   assert.ok(result.errors.item);

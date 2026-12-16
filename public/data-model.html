@@ -14,7 +14,6 @@
   <main class="model-shell">
     <header class="model-topbar">
       <a class="model-brand" href="index.html" aria-label="Home">
-        <span class="logo-placeholder-square" aria-hidden="true"></span>
         <span class="logo-placeholder-rectangle" aria-hidden="true"></span>
       </a>
       <div class="model-nav-actions">
@@ -80,7 +79,7 @@
       <h2>Feature specification</h2>
       <p>Each capability supports a specific pantry-management goal and can be implemented with a basic form, a saved record, and a list view.</p>
       <div class="crud-grid">
-        <article class="crud-card"><strong>Create · Add groceries</strong><p>A form saves a food name, category, quantity, unit, location, and optional best-before date.</p></article>
+        <article class="crud-card"><strong>Create · Add groceries</strong><p>Food suggestions can fill in category, quantity, storage location, and an editable typical best-before estimate. The date is required; only the note is optional.</p></article>
         <article class="crud-card"><strong>Read · Check the pantry</strong><p>A saved inventory list supports search, category and location filters, and sorting by date or name.</p></article>
         <article class="crud-card"><strong>Update · Keep it current</strong><p>Edit details or quantity, mark an item used or discarded, and restore a history item.</p></article>
         <article class="crud-card"><strong>Delete · Remove a record</strong><p>Delete an incorrect or unwanted item after a confirmation step.</p></article>
@@ -95,7 +94,7 @@
     <section class="model-section">
       <p class="eyebrow eyebrow--dark">04 · DATA MODEL</p>
       <h2>PantryItem schema</h2>
-      <p>Each record describes one food item or group of identical items. Required fields keep the record usable in the inventory. Best-before date and notes are optional because users may not have those details when adding food.</p>
+      <p>Each record describes one food item or group of identical items. The best-before date is required to help users prioritize food; suggested dates are estimates and can be edited. Notes are optional.</p>
       <div class="model-table-wrap">
         <table class="model-table">
           <thead><tr><th>Field</th><th>Data type</th><th>Required?</th><th>Rules and purpose</th></tr></thead>
@@ -106,7 +105,7 @@
             <tr><td>quantity</td><td><code>number</code></td><td><span class="badge-required">Required</span></td><td>Greater than 0, at most 9,999, up to one decimal place.</td></tr>
             <tr><td>unit</td><td><code>enum string</code></td><td><span class="badge-required">Required</span></td><td>item, bag, bunch, bottle, box, can, carton, jar, pack, g, kg, ml, or l.</td></tr>
             <tr><td>location</td><td><code>enum string</code></td><td><span class="badge-required">Required</span></td><td>pantry, fridge, freezer, or other.</td></tr>
-            <tr><td>bestBefore</td><td><code>date string | null</code></td><td><span class="badge-optional">Optional</span></td><td>Valid YYYY-MM-DD calendar date. A past date is allowed so the user can still record what is at home.</td></tr>
+            <tr><td>bestBefore</td><td><code>date string</code></td><td><span class="badge-required">Required</span></td><td>Valid YYYY-MM-DD calendar date. Catalog suggestions are typical estimates; users can edit them. A past date is allowed.</td></tr>
             <tr><td>status</td><td><code>enum string</code></td><td><span class="badge-required">Required</span></td><td>active, used, or discarded. New items default to active.</td></tr>
             <tr><td>notes</td><td><code>string | null</code></td><td><span class="badge-optional">Optional</span></td><td>Free-form reminder, up to 240 characters.</td></tr>
             <tr><td>createdAt</td><td><code>date-time string</code></td><td><span class="badge-required">Required</span></td><td>Generated ISO 8601 timestamp; preserved during edits.</td></tr>

@@ -1,6 +1,7 @@
 "use strict";
 
 import { suggestCategory, suggestLocation } from "./category-suggestion.js";
+import { findFood, FOOD_NAME_SUGGESTIONS } from "./food-catalog.js";
 
 const ITEMS_API = "/api/items";
 
@@ -23,16 +24,6 @@ const LOCATIONS = {
 
 const UNITS = ["item", "bag", "bunch", "bottle", "box", "can", "carton", "jar", "pack", "g", "kg", "ml", "l"];
 const STATUSES = ["active", "used", "discarded"];
-const COMMON_FOOD_NAMES = [
-  "Apples", "Avocado", "Baby spinach", "Bananas", "Bell pepper", "Blueberries",
-  "Bread", "Broccoli", "Butter", "Carrots", "Cheddar cheese", "Chicken breast",
-  "Chicken thighs", "Cilantro", "Cottage cheese", "Cucumber", "Eggs", "Flour",
-  "Garlic", "Ground beef", "Ground turkey", "Greek yogurt", "Green onions",
-  "Lemons", "Lettuce", "Milk", "Mushrooms", "Oat milk", "Olive oil", "Onions",
-  "Oranges", "Pasta", "Peanut butter", "Potatoes", "Rice", "Salmon", "Salsa",
-  "Sausage", "Shrimp", "Sour cream", "Strawberries", "Tomatoes", "Tortillas",
-  "Turkey", "Yogurt", "Zucchini"
-];
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
@@ -43,6 +34,10 @@ let pendingDeleteId = null;
 let toastTimer = null;
 let categoryManuallySelected = false;
 let locationManuallySelected = false;
+let quantityManuallyChanged = false;
+let unitManuallyChanged = false;
+let bestBeforeManuallyChanged = false;
+let lastAutoFilledFood = null;
 
 const itemDialog = $("#itemDialog");
 const deleteDialog = $("#deleteDialog");
@@ -394,9 +389,47 @@ function updateLocationSuggestion(category) {
     : "Suggested: " + locationName(location) + ". Change if needed.";
 }
 
+function estimatedDate(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return localDateString(date);
+}
+
+function updateFoodNameDetails() {
+  const name = itemForm.elements.name.value.trim();
+  updateCategorySuggestion();
+  const food = findFood(name);
+  if (food) {
+    if (!categoryManuallySelected) {
+      itemForm.elements.category.value = food.category;
+      $("#categorySuggestion").textContent = "Filled from food list: " + categoryName(food.category) + ". Change if needed.";
+    }
+    if (!locationManuallySelected) {
+      itemForm.elements.location.value = food.location;
+      $("#locationSuggestion").textContent = "Filled from food list: " + locationName(food.location) + ". Change if needed.";
+    }
+    if (!quantityManuallyChanged) itemForm.elements.quantity.value = String(food.quantity);
+    if (!unitManuallyChanged) itemForm.elements.unit.value = food.unit;
+    if (!bestBeforeManuallyChanged) {
+      itemForm.elements.bestBefore.value = estimatedDate(food.bestBeforeDays);
+      $("#bestBeforeHelp").textContent = "Typical estimate only: about " + food.bestBeforeDays + " days from today. Check the package label and adjust.";
+    }
+    lastAutoFilledFood = food;
+    return;
+  }
+
+  if (lastAutoFilledFood) {
+    if (!quantityManuallyChanged) itemForm.elements.quantity.value = "1";
+    if (!unitManuallyChanged) itemForm.elements.unit.value = "item";
+    if (!bestBeforeManuallyChanged) itemForm.elements.bestBefore.value = "";
+    $("#bestBeforeHelp").textContent = "Enter the best-before date from the package or your own estimate.";
+    lastAutoFilledFood = null;
+  }
+}
+
 function updateFoodNameSuggestions() {
   const names = new Map();
-  [...COMMON_FOOD_NAMES, ...items.map((item) => item.name)].forEach((name) => {
+  [...FOOD_NAME_SUGGESTIONS, ...items.map((item) => item.name)].forEach((name) => {
     const trimmedName = name.trim();
     if (trimmedName) names.set(trimmedName.toLowerCase(), trimmedName);
   });
@@ -421,7 +454,8 @@ function validateForm(data) {
   else if (Math.abs(data.quantity * 10 - Math.round(data.quantity * 10)) > 0.00001) errors.quantity = "Use up to one decimal place.";
   if (!UNITS.includes(data.unit)) errors.unit = "Choose a unit.";
   if (!Object.prototype.hasOwnProperty.call(LOCATIONS, data.location)) errors.location = "Choose a storage location.";
-  if (data.bestBefore && !validISODate(data.bestBefore)) errors.bestBefore = "Enter a valid calendar date.";
+  if (!data.bestBefore) errors.bestBefore = "Enter a best-before date.";
+  else if (!validISODate(data.bestBefore)) errors.bestBefore = "Enter a valid calendar date.";
   if (data.notes.length > 240) errors.notes = "Keep notes to 240 characters or fewer.";
   return errors;
 }
@@ -432,18 +466,27 @@ function openItemDialog(id) {
   updateFoodNameSuggestions();
   categoryManuallySelected = false;
   locationManuallySelected = false;
-  $("#optionalItemDetails").open = false;
+  quantityManuallyChanged = false;
+  unitManuallyChanged = false;
+  bestBeforeManuallyChanged = false;
+  lastAutoFilledFood = null;
+  $("#optionalNoteDetails").open = false;
   $("#categorySuggestion").textContent = "Type a name for a category suggestion. Other is selected by default.";
   $("#locationSuggestion").textContent = "Default: Pantry. Change if needed.";
+  $("#bestBeforeHelp").textContent = "Required. A typical estimate is filled in for foods in the list.";
   itemForm.elements.quantity.value = "1";
   $("#itemId").value = "";
   const existing = id ? items.find((item) => item.id === id) : null;
   if (existing) {
     categoryManuallySelected = true;
     locationManuallySelected = true;
-    $("#optionalItemDetails").open = Boolean(existing.bestBefore || existing.notes);
+    quantityManuallyChanged = true;
+    unitManuallyChanged = true;
+    bestBeforeManuallyChanged = true;
+    $("#optionalNoteDetails").open = false;
     $("#categorySuggestion").textContent = "Saved category. Change if needed.";
     $("#locationSuggestion").textContent = "Saved location. Change if needed.";
+    $("#bestBeforeHelp").textContent = "Saved best-before date. Change if needed.";
     $("#dialogTitle").textContent = "Edit food item";
     $("#dialogKicker").textContent = "UPDATE PANTRY RECORD";
     $("#saveItemButton").textContent = "Save changes";
@@ -618,7 +661,13 @@ function wireEvents() {
   itemForm.addEventListener("submit", handleFormSubmit);
   itemForm.addEventListener("input", (event) => {
     const name = event.target.name;
-    if (name === "name") updateCategorySuggestion();
+    if (name === "name") updateFoodNameDetails();
+    if (name === "quantity") quantityManuallyChanged = true;
+    if (name === "unit") unitManuallyChanged = true;
+    if (name === "bestBefore") {
+      bestBeforeManuallyChanged = true;
+      $("#bestBeforeHelp").textContent = "Date set by you. Check the package label if available.";
+    }
     const error = name && $("#" + name + "Error");
     if (error) {
       error.textContent = "";
@@ -628,6 +677,13 @@ function wireEvents() {
   });
   itemForm.addEventListener("change", (event) => {
     const name = event.target.name;
+    if (name === "name") updateFoodNameDetails();
+    if (name === "quantity") quantityManuallyChanged = true;
+    if (name === "unit") unitManuallyChanged = true;
+    if (name === "bestBefore") {
+      bestBeforeManuallyChanged = true;
+      $("#bestBeforeHelp").textContent = "Date set by you. Check the package label if available.";
+    }
     if (name === "category" && event.target.value) {
       categoryManuallySelected = true;
       $("#categorySuggestion").textContent = "Selected: " + categoryName(event.target.value) + ".";

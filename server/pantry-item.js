@@ -72,7 +72,7 @@ export function validatePantryItem(input) {
   else value.location = input.location;
 
   if (input.bestBefore == null || input.bestBefore === "") {
-    value.bestBefore = null;
+    errors.bestBefore = "Enter a best-before date.";
   } else if (!isValidDate(input.bestBefore)) {
     errors.bestBefore = "Enter a valid calendar date.";
   } else {
