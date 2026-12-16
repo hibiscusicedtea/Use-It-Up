@@ -234,7 +234,7 @@ const MESSAGES = {
   contrast_light: ["High contrast - light", "Contraste élevé - clair"],
   contrast_dark: ["High contrast - dark", "Contraste élevé - sombre"],
   contrast_warm: ["Warm light", "Clair chaud"],
-  contrast_help: ["Comfort varies; choose the theme that feels easiest to read.", "Le confort varie; choisissez le thème le plus facile à lire."],
+  contrast_help: ["WCAG requires contrast, not a particular palette: 4.5:1 for normal text and 3:1 for large text and controls. Statuses have text labels too.", "Les WCAG exigent du contraste, pas une palette précise : 4,5:1 pour le texte courant et 3:1 pour le texte de grande taille et les commandes. Les statuts ont aussi des libellés."],
   read_aloud: ["Read page aloud", "Lire la page à voix haute"],
   stop_reading: ["Stop reading", "Arrêter la lecture"],
   speech_reading: ["Reading page content aloud.", "Lecture de la page en cours."],

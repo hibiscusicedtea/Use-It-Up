@@ -4,7 +4,9 @@ Use It Up is a pantry tracker for adding, updating, searching, and reviewing foo
 
 ## Accessibility
 
-The accessibility settings include English and French, Atkinson Hyperlegible, adjustable text size and spacing, read-aloud, and standard, high-contrast light, high-contrast dark, and warm-light themes. Contrast preferences are personal; choose the theme that is easiest to read. Preferences are saved in the browser.
+The accessibility settings include English and French, Atkinson Hyperlegible, adjustable text size and spacing, read-aloud, and standard, high-contrast light, high-contrast dark, and warm-light themes. These themes are personal preferences, not separate WCAG compliance modes. WCAG 2.2 AA contrast criteria require 4.5:1 for normal text, 3:1 for large text, and 3:1 for meaningful UI components and graphics; color must not be the only way information is conveyed.
+
+Ontario's AODA website requirements currently reference WCAG 2.0 Level AA for applicable public websites, with limited exceptions for live captions and audio description. See the [Ontario website accessibility guidance](https://www.ontario.ca/page/how-make-websites-accessible). The palettes are designed around newer WCAG contrast criteria, but this is not a claim that the entire application conforms; conformance requires testing the complete interface and all content.
 
 ## Project structure
 
